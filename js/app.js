@@ -9,7 +9,7 @@
   if (window.__sg5LawApp) return;
   window.__sg5LawApp = 1;
 
-  var DATA_VER = '518';
+  var DATA_VER = '527';
   var APP_TITLE = '서금사5구역 법전 · 정관·도정법·부산조례';
   var D = document, W = window;
   var DATA = null, LOADING = null, FAILED = false;
@@ -26,7 +26,7 @@
     checks: { seg: 'cross', tag: '전체', cat: '전체' },
     detail: null,
     scroll: { home: 0, charter: 0, laws: 0, checks: 0 },
-    bm: [], fs: 0, theme: 'light', installed: false
+    bm: [], fs: 0, theme: 'light', installed: false, faqOpen: false
   };
   var toastTimer = null;
 
@@ -253,7 +253,6 @@
   /* ── 앱 설치(PWA) ─────────────────────────────── */
   var deferredPrompt = null;
   var installSheetLastFocus = null;
-  var INSTALL_IC = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4.2v9.4"/><path d="M8.4 10.2L12 13.8l3.6-3.6"/><path d="M5 16.4v1.4A1.9 1.9 0 0 0 6.9 19.7h10.2a1.9 1.9 0 0 0 1.9-1.9v-1.4"/></svg>';
 
   function isStandaloneNow() {
     return (W.matchMedia && W.matchMedia('(display-mode: standalone)').matches) || W.navigator.standalone === true;
@@ -268,30 +267,17 @@
     if (/Android/i.test(ua)) return 'android';
     return 'other';
   }
-  function installCardHtml() {
-    return '<div class="installcard" id="installCard">' +
-      '<span class="ic" aria-hidden="true">' + INSTALL_IC + '</span>' +
-      '<span class="tx"><span class="t">홈 화면에 앱 설치</span><span class="s">인터넷 없이도 바로 열려요</span></span>' +
-      '<button type="button" class="installpill" data-install aria-label="홈 화면에 앱 설치">설치</button>' +
-    '</div>';
-  }
   function syncInstallUI() {
     var on = installPending();
     if (!on) D.documentElement.classList.add('is-installed');
     var b = D.getElementById('installBtn');
     if (b) b.hidden = !on;
-    if (!on) {
-      var card = D.getElementById('installCard');
-      if (card) card.remove();
-    }
   }
   function markInstalled(showToast) {
     S.installed = true;
     D.documentElement.classList.add('is-installed');
     var b = D.getElementById('installBtn');
     if (b) b.hidden = true;
-    var card = D.getElementById('installCard');
-    if (card) card.remove();
     closeInstallSheet();
     if (showToast) toast('홈 화면에 앱을 설치했어요');
   }
@@ -622,6 +608,24 @@
     o: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.4L12 4.4l8 5z"/><path d="M6.4 9.9v7.3M10.1 9.9v7.3M13.9 9.9v7.3M17.6 9.9v7.3"/><path d="M5.8 17.2h12.4"/><path d="M4.3 19.9h15.4"/></svg>'
   };
 
+  function faqItems() {
+    var d = DATA;
+    if (d.faq && d.faq.length) return d.faq;
+    if (d.quickCases && d.quickCases.length) {
+      return d.quickCases.map(function (qc) { return { q: qc, doc: '', check: quickCheckId(qc) }; });
+    }
+    return [];
+  }
+  var FAQ_PREVIEW = 4;
+  function faqItemHtml(f) {
+    var attr = f.check ? (' data-check="' + esc(f.check) + '"') : (f.doc ? (' data-doc="' + esc(f.doc) + '"') : '');
+    var docAttr = f.doc ? (' data-faq-doc="' + esc(f.doc) + '"') : '';
+    return '<button type="button" class="qc-item"' + attr + docAttr + '>' +
+      '<span class="qc-q" aria-hidden="true">Q</span><span class="qc-t">' + esc(f.q) + '</span>' +
+      '<svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.2 5.8L15.4 12l-6.2 6.2"/></svg></button>';
+  }
+  var FAQ_CHEV_DOWN = '<svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M5.8 9.2L12 15.4l6.2-6.2"/></svg>';
+
   function homeDefaultHtml() {
     var d = DATA;
     var cards = [
@@ -630,31 +634,34 @@
       { k: 'd', count: (d.decrees || []).length, name: '시행령', sub: '같은 법 시행령' },
       { k: 'o', count: (d.ordinance || []).length, name: '부산 조례', sub: '부산광역시 정비조례' }
     ];
-    var h = '<div class="sec-title"><span>4대 법전</span><span class="sec-sub">누르면 바로 목록으로</span></div><div class="lawgrid">' +
+    var h = '<div class="lawgrid">' +
       cards.map(function (c) {
         return '<button type="button" class="lawcard lc-' + c.k + '" data-home-law="' + c.k + '">' +
           '<span class="lc-top"><span class="lc-ic">' + HOME_ICONS[c.k] + '</span><svg class="lc-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.2 5.8L15.4 12l-6.2 6.2"/></svg></span>' +
           '<span class="lc-name">' + esc(c.name) + '</span><span class="lc-sub">' + esc(c.sub) + '</span></button>';
       }).join('') + '</div>';
 
-    h += '<div class="sec-title"><span>자주 찾는 주제</span><span class="sec-sub">' + TOPICS.length + '개 주제</span></div><div class="chips-wrap">' +
+    h += '<div class="sec-title"><span>자주 찾는 주제</span></div><div class="chips-wrap">' +
       TOPICS.map(function (t) {
         return '<button type="button" class="chip" data-home-tag="' + esc(t) + '" aria-pressed="' + (S.homeTag === t ? 'true' : 'false') + '">' + esc(t) + '</button>';
       }).join('') + '</div>';
 
-    h += '<div class="sec-title"><span>내 저장</span><span class="sec-sub">이 기기에 기억해요</span></div>' +
+    h += '<div class="sec-title"><span>내 저장</span></div>' +
       '<button type="button" class="bmcard" data-home-sub="bm"><span class="bm-ic" aria-hidden="true">★</span><span class="bm-tx"><span class="bm-t">저장한 조문</span><span class="bm-s">' +
       (S.bm.length ? S.bm.length + '개 저장됨 · 눌러서 모아보기' : '조문을 열고 ☆ 북마크를 누르면 여기에 모여요') +
       '</span></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.2 5.8L15.4 12l-6.2 6.2"/></svg></button>';
 
-    if (installPending()) h += installCardHtml();
-
-    if (d.quickCases && d.quickCases.length) {
-      h += '<div class="sec-title"><span>자주 묻는 질문</span><span class="sec-sub">' + d.quickCases.length + '개</span></div><div class="qc-list">' +
-        d.quickCases.map(function (qc) {
-          var cid = quickCheckId(qc);
-          return '<button type="button" class="qc-item" data-check="' + esc(cid) + '"><span class="qc-q" aria-hidden="true">Q</span><span class="qc-t">' + esc(qc) + '</span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.2 5.8L15.4 12l-6.2 6.2"/></svg></button>';
-        }).join('') + '</div>';
+    var faqs = faqItems();
+    if (faqs.length) {
+      var open = !!S.faqOpen;
+      var shown = open ? faqs : faqs.slice(0, FAQ_PREVIEW);
+      h += '<button type="button" class="faq-head" data-faq-toggle aria-expanded="' + (open ? 'true' : 'false') + '" aria-controls="faqList">' +
+        '<span>자주 묻는 질문</span><span class="sec-sub">' + faqs.length + '개<svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.2 5.8L15.4 12l-6.2 6.2"/></svg></span></button>' +
+        '<div class="qc-list" id="faqList">' + shown.map(faqItemHtml).join('') +
+        (open
+          ? '<button type="button" class="qc-item qc-more" data-faq-toggle aria-expanded="true"><span class="qc-t">전체 접기</span>' + FAQ_CHEV_DOWN + '</button>'
+          : '<button type="button" class="qc-item qc-more" data-faq-toggle aria-expanded="false"><span class="qc-t">전체 ' + faqs.length + '개 펼치기</span>' + FAQ_CHEV_DOWN + '</button>') +
+        '</div>';
     }
     return h;
   }
@@ -1286,6 +1293,16 @@
       if ((el = t.closest('[data-retry]'))) { W.location.reload(); return; }
       if ((el = t.closest('[data-bmc]'))) { toggleBm(el.getAttribute('data-bmc')); renderHomeBody(); return; }
       if ((el = t.closest('[data-doc]'))) { openDetail(el.getAttribute('data-doc'), true); return; }
+      if ((el = t.closest('[data-faq-toggle]'))) {
+        S.faqOpen = !S.faqOpen;
+        renderHomeBody();
+        var faqHead = D.querySelector('.faq-head');
+        if (faqHead) {
+          var ft = faqHead.getBoundingClientRect().top + (W.scrollY || 0) - 124;
+          W.scrollTo(0, Math.max(0, ft));
+        }
+        return;
+      }
       if ((el = t.closest('[data-check]'))) { gotoCheck(el.getAttribute('data-check')); return; }
       if ((el = t.closest('[data-tab]'))) { switchTab(el.getAttribute('data-tab')); return; }
       if ((el = t.closest('[data-home-law]'))) { openHomeLaw(el.getAttribute('data-home-law')); return; }

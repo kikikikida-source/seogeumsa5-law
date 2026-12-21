@@ -240,9 +240,7 @@ html[data-theme="dark"] .brand-ic { box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.
 .installbtn { color: var(--accent-ink); }
 .installbtn svg { stroke-width: 1.6; }
 html.is-standalone #installBtn,
-html.is-standalone #installCard,
-html.is-installed #installBtn,
-html.is-installed #installCard { display: none !important; }
+html.is-installed #installBtn { display: none !important; }
 
 .fsbtn { flex-direction: column; gap: 1px; }
 .fsbtn .ga { font-family: var(--sans); font-weight: 600; line-height: 1; font-size: 16px; color: var(--ink); }
@@ -408,7 +406,7 @@ mark { background: var(--mark-bg); color: var(--mark-fg); border-radius: 4px; pa
 .chip[aria-pressed="true"]:active, .chip.on:active { background: var(--accent-bg); }
 
 /* ── 홈: 4대 법전 카드 ────────────────────────── */
-.lawgrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.lawgrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 6px; }
 .lawcard {
   display: flex;
   flex-direction: column;
@@ -481,53 +479,6 @@ mark { background: var(--mark-bg); color: var(--mark-fg); border-radius: 4px; pa
 .bmcard .bm-s { display: block; font-size: .77rem; font-weight: 400; color: var(--ink3); margin-top: 1px; line-height: 1.45; }
 .bmcard .chev { flex: 0 0 auto; width: 18px; height: 18px; fill: none; stroke: var(--ink3); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
 
-/* ── 홈: 앱 설치 카드 (Inset Grouped) ─────────── */
-.installcard {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  width: 100%;
-  min-height: 68px;
-  margin-top: 10px;
-  padding: 12px 12px 12px 14px;
-  border: var(--card-bw) solid var(--line);
-  border-radius: var(--radius);
-  background: var(--surface);
-  box-shadow: var(--shadow-card), var(--card-edge);
-}
-.installcard .ic {
-  width: 40px; height: 40px;
-  flex: 0 0 40px;
-  border-radius: 12px;
-  background: var(--accent-soft);
-  color: var(--accent-ink);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-}
-.installcard .ic svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
-.installcard .tx { flex: 1 1 auto; min-width: 0; }
-.installcard .t { display: block; font-size: .94rem; font-weight: 600; color: var(--ink); letter-spacing: -.015em; line-height: 1.35; }
-.installcard .s { display: block; font-size: .77rem; font-weight: 400; color: var(--ink3); margin-top: 1px; line-height: 1.45; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.installpill {
-  flex: 0 0 auto;
-  min-height: 44px;
-  padding: 0 18px;
-  border: 0;
-  border-radius: 999px;
-  background: var(--accent-bg);
-  color: var(--accent-fg);
-  font-family: var(--sans);
-  font-size: .84rem;
-  font-weight: 600;
-  letter-spacing: -.015em;
-  white-space: nowrap;
-  cursor: pointer;
-  box-shadow: 0 4px 12px -5px rgba(0, 113, 227, 0.55);
-  transition: transform .13s cubic-bezier(.2,.8,.2,1), opacity .15s ease;
-}
-.installpill:active { transform: scale(.96); opacity: .86; }
-
 /* ── 홈: 자주 묻는 질문 (Inset Grouped) ───────── */
 .qc-list {
   display: flex;
@@ -558,6 +509,35 @@ mark { background: var(--mark-bg); color: var(--mark-fg); border-radius: 4px; pa
 .qc-item .qc-q { flex: 0 0 26px; width: 26px; height: 26px; border-radius: 8px; background: var(--accent-soft); color: var(--accent-ink); font-size: .78rem; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; }
 .qc-item .qc-t { flex: 1 1 auto; min-width: 0; font-size: .87rem; font-weight: 500; color: var(--ink); line-height: 1.5; }
 .qc-item .chev { flex: 0 0 auto; width: 17px; height: 17px; fill: none; stroke: var(--ink3); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.qc-item.qc-more { justify-content: center; gap: 5px; }
+.qc-item.qc-more .qc-t { flex: 0 1 auto; text-align: center; color: var(--accent-ink); font-weight: 600; font-size: .85rem; }
+.qc-item.qc-more .chev { stroke: var(--accent-ink); width: 16px; height: 16px; }
+
+/* ── 홈: 자주 묻는 질문 섹션 토글 ─────────────── */
+.faq-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  min-height: 44px;
+  margin: 18px 0 2px;
+  padding: 0 4px;
+  border: 0;
+  background: transparent;
+  font-family: var(--sans);
+  font-size: .86rem;
+  font-weight: 600;
+  color: var(--ink);
+  letter-spacing: -.015em;
+  text-align: left;
+  cursor: pointer;
+  transition: opacity .12s ease;
+}
+.faq-head .sec-sub { display: inline-flex; align-items: center; gap: 3px; }
+.faq-head .chev { width: 17px; height: 17px; fill: none; stroke: var(--ink3); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; transform: rotate(90deg); transition: transform .2s ease; }
+.faq-head[aria-expanded="true"] .chev { transform: rotate(-90deg); }
+.faq-head:active { opacity: .6; }
 
 /* ── 결과/조문 리스트 (Inset Grouped) ──────────── */
 .list { display: flex; flex-direction: column; gap: 10px; }
@@ -1087,12 +1067,12 @@ mark { background: var(--mark-bg); color: var(--mark-fg); border-radius: 4px; pa
   .list:not(:has(> .cross, > .chk)) > .res-chk:hover,
   .list:not(:has(> .cross, > .chk)) > .bmrow .art:hover { background: var(--row-press); }
   .qc-item:hover { background: var(--row-press); }
+  .faq-head:hover .sec-sub { opacity: .65; }
   .chip:hover { background: var(--surface2); border-color: var(--line2); }
   .chip[aria-pressed="true"]:hover, .chip.on:hover { background: var(--accent-bg); border-color: transparent; }
   .dbtn:hover { color: var(--ink); }
   .dbtn[aria-selected="true"]:hover { color: var(--dock-on); }
   .actbtn:hover { background: var(--surface2); }
-  .installpill:hover { opacity: .9; }
   .sheet-btn:hover { opacity: .9; }
   .sheet-close:hover { background: var(--line); }
   .relchip:hover { background: var(--surface2); }
