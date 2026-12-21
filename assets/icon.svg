@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="서금사5 법전 앱 아이콘">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#3B86FF"/>
+      <stop offset="0.55" stop-color="#1B64F2"/>
+      <stop offset="1" stop-color="#0A3FC2"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.28" cy="0.2" r="0.85">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.28"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFE08A"/>
+      <stop offset="1" stop-color="#FFC64D"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="116" fill="url(#bg)"/>
+  <rect width="512" height="512" rx="116" fill="url(#glow)"/>
+  <!-- scales of justice -->
+  <g fill="none" stroke="#FFFFFF" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M256 146V372" stroke-width="24"/>
+    <path d="M138 172H374" stroke-width="24"/>
+    <path d="M138 172L102 248" stroke-width="13"/>
+    <path d="M138 172L174 248" stroke-width="13"/>
+    <path d="M374 172L338 248" stroke-width="13"/>
+    <path d="M374 172L410 248" stroke-width="13"/>
+    <path d="M192 372H320" stroke-width="26"/>
+  </g>
+  <circle cx="256" cy="140" r="21" fill="url(#gold)"/>
+  <path d="M98 248H178C178 286 159 304 138 304C117 304 98 286 98 248Z" fill="url(#gold)"/>
+  <path d="M334 248H414C414 286 395 304 374 304C353 304 334 286 334 248Z" fill="url(#gold)"/>
+</svg>
