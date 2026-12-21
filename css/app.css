@@ -203,6 +203,7 @@ button, a, input { touch-action: manipulation; }
 }
 .brand { display: flex; align-items: center; gap: 9px; min-width: 0; }
 .brand-ic { width: 29px; height: 29px; border-radius: 7px; flex: 0 0 29px; display: block; filter: drop-shadow(0 1px 2px rgba(8, 36, 110, 0.22)); }
+html[data-theme="dark"] .brand-ic { box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.14); filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.55)); }
 .brand-tx {
   font-size: 1.03rem;
   font-weight: 700;

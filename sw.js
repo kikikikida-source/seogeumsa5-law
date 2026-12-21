@@ -1,20 +1,20 @@
 /* 서금사5구역 법전 서비스워커 — 오프라인에서도 법전이 열리도록 자산·데이터를 캐시 */
-const VERSION = 'sg5law-v1-521';
+const VERSION = 'sg5law-v1-522';
 const CACHE = VERSION;
 const DATA_URL = './data/charter-law.json?v=518';
 const ASSETS = [
   './',
   './index.html',
-  './css/app.css?v=4',
+  './css/app.css?v=5',
   './js/app.js?v=4',
   './manifest.json',
   DATA_URL,
-  './assets/icon.svg',
-  './assets/icon-192.png',
-  './assets/icon-512.png',
-  './assets/icon-maskable-192.png',
-  './assets/icon-maskable-512.png',
-  './assets/apple-touch-icon.png'
+  './assets/icon-64.png',
+  './assets/icon-192.png?v=3',
+  './assets/icon-512.png?v=3',
+  './assets/icon-maskable-192.png?v=3',
+  './assets/icon-maskable-512.png?v=3',
+  './assets/apple-touch-icon.png?v=3'
 ];
 
 self.addEventListener('install', (event) => {
