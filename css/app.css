@@ -237,6 +237,12 @@ html[data-theme="dark"] .brand-ic { box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.
 }
 .hbtn:active { background: var(--row-press); }
 .hbtn svg { width: 23px; height: 23px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.installbtn { color: var(--accent-ink); }
+.installbtn svg { stroke-width: 1.6; }
+html.is-standalone #installBtn,
+html.is-standalone #installCard,
+html.is-installed #installBtn,
+html.is-installed #installCard { display: none !important; }
 
 .fsbtn { flex-direction: column; gap: 1px; }
 .fsbtn .ga { font-family: var(--sans); font-weight: 600; line-height: 1; font-size: 16px; color: var(--ink); }
@@ -474,6 +480,53 @@ mark { background: var(--mark-bg); color: var(--mark-fg); border-radius: 4px; pa
 .bmcard .bm-t { display: block; font-size: .94rem; font-weight: 600; color: var(--ink); letter-spacing: -.015em; }
 .bmcard .bm-s { display: block; font-size: .77rem; font-weight: 400; color: var(--ink3); margin-top: 1px; line-height: 1.45; }
 .bmcard .chev { flex: 0 0 auto; width: 18px; height: 18px; fill: none; stroke: var(--ink3); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+
+/* ── 홈: 앱 설치 카드 (Inset Grouped) ─────────── */
+.installcard {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 68px;
+  margin-top: 10px;
+  padding: 12px 12px 12px 14px;
+  border: var(--card-bw) solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow-card), var(--card-edge);
+}
+.installcard .ic {
+  width: 40px; height: 40px;
+  flex: 0 0 40px;
+  border-radius: 12px;
+  background: var(--accent-soft);
+  color: var(--accent-ink);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.installcard .ic svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.installcard .tx { flex: 1 1 auto; min-width: 0; }
+.installcard .t { display: block; font-size: .94rem; font-weight: 600; color: var(--ink); letter-spacing: -.015em; line-height: 1.35; }
+.installcard .s { display: block; font-size: .77rem; font-weight: 400; color: var(--ink3); margin-top: 1px; line-height: 1.45; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.installpill {
+  flex: 0 0 auto;
+  min-height: 44px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--accent-bg);
+  color: var(--accent-fg);
+  font-family: var(--sans);
+  font-size: .84rem;
+  font-weight: 600;
+  letter-spacing: -.015em;
+  white-space: nowrap;
+  cursor: pointer;
+  box-shadow: 0 4px 12px -5px rgba(0, 113, 227, 0.55);
+  transition: transform .13s cubic-bezier(.2,.8,.2,1), opacity .15s ease;
+}
+.installpill:active { transform: scale(.96); opacity: .86; }
 
 /* ── 홈: 자주 묻는 질문 (Inset Grouped) ───────── */
 .qc-list {
@@ -1039,9 +1092,98 @@ mark { background: var(--mark-bg); color: var(--mark-fg); border-radius: 4px; pa
   .dbtn:hover { color: var(--ink); }
   .dbtn[aria-selected="true"]:hover { color: var(--dock-on); }
   .actbtn:hover { background: var(--surface2); }
+  .installpill:hover { opacity: .9; }
+  .sheet-btn:hover { opacity: .9; }
+  .sheet-close:hover { background: var(--line); }
   .relchip:hover { background: var(--surface2); }
   .side .side-btn:hover { opacity: .85; }
 }
+
+/* ── 설치 안내 바텀시트 ──────────────────────── */
+html.sheet-open, html.sheet-open body { overflow: hidden; }
+.sheet-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 110;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.38);
+  opacity: 0;
+  transition: opacity .22s ease;
+}
+.sheet-backdrop.open { opacity: 1; }
+.sheet {
+  width: 100%;
+  max-width: 560px;
+  max-height: 88dvh;
+  overflow-y: auto;
+  background: var(--surface);
+  color: var(--ink);
+  border-radius: 24px 24px 0 0;
+  padding: 8px 20px calc(20px + env(safe-area-inset-bottom));
+  box-shadow: 0 -8px 40px rgba(0, 0, 0, 0.24);
+  transform: translateY(100%);
+  transition: transform .28s cubic-bezier(.2,.8,.2,1);
+  outline: none;
+}
+.sheet-backdrop.open .sheet { transform: none; }
+.sheet-grab { width: 36px; height: 5px; border-radius: 999px; background: var(--line2); margin: 4px auto 12px; }
+.sheet-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; margin-bottom: 4px; }
+.sheet-head h2 { flex: 1 1 auto; min-width: 0; margin: 8px 0 0 2px; font-size: 1.08rem; font-weight: 600; letter-spacing: -.02em; line-height: 1.35; color: var(--ink); }
+.sheet-close {
+  flex: 0 0 44px;
+  width: 44px; height: 44px;
+  min-width: 44px; min-height: 44px;
+  margin-right: -8px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--surface2);
+  color: var(--ink2);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: 0;
+}
+.sheet-close svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+.sheet-lead { margin: 4px 2px 14px; font-size: .86rem; font-weight: 400; color: var(--ink2); line-height: 1.55; }
+.sheet-steps { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.sheet-steps li { display: flex; align-items: flex-start; gap: 10px; padding: 11px 13px; border-radius: 15px; background: var(--surface2); font-size: .86rem; font-weight: 400; color: var(--ink2); line-height: 1.55; }
+.sheet-steps .step-n {
+  flex: 0 0 22px;
+  width: 22px; height: 22px;
+  margin-top: 1px;
+  border-radius: 50%;
+  background: var(--accent-bg);
+  color: var(--accent-fg);
+  font-size: .72rem;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.sheet-steps .step-t { flex: 1 1 auto; min-width: 0; }
+.sheet-em { font-weight: 600; color: var(--ink); }
+.sheet-actions { display: flex; flex-direction: column; gap: 8px; margin-top: 16px; }
+.sheet-btn {
+  width: 100%;
+  min-height: 48px;
+  border: 0;
+  border-radius: 14px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  font-family: var(--sans);
+  font-size: .92rem;
+  font-weight: 600;
+  letter-spacing: -.015em;
+  transition: opacity .15s ease, transform .13s cubic-bezier(.2,.8,.2,1);
+}
+.sheet-btn:active { transform: scale(.985); opacity: .88; }
+.sheet-btn.primary { background: var(--accent-bg); color: var(--accent-fg); box-shadow: 0 4px 12px -5px rgba(0, 113, 227, 0.55); }
+.sheet-btn.secondary { background: var(--surface2); color: var(--ink); }
 
 /* ── 토스트 ───────────────────────────────────── */
 .toast {

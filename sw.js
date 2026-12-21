@@ -1,12 +1,12 @@
 /* 서금사5구역 법전 서비스워커 — 오프라인에서도 법전이 열리도록 자산·데이터를 캐시 */
-const VERSION = 'sg5law-v1-525';
+const VERSION = 'sg5law-v1-526';
 const CACHE = VERSION;
 const DATA_URL = './data/charter-law.json?v=518';
 const ASSETS = [
   './',
   './index.html',
-  './css/app.css?v=6',
-  './js/app.js?v=5',
+  './css/app.css?v=7',
+  './js/app.js?v=6',
   './manifest.json',
   DATA_URL,
   './assets/icon-64.png',
@@ -66,6 +66,20 @@ self.addEventListener('fetch', (event) => {
         }
         return res;
       }).catch(() => caches.match('./index.html'))
+    );
+    return;
+  }
+
+  // 앱 설치 안내(네비게이션·매니페스트는 항상 최신 확인)
+  if (url.pathname.endsWith('/manifest.json')) {
+    event.respondWith(
+      fetch(req).then((res) => {
+        if (res && res.ok) {
+          const copy = res.clone();
+          caches.open(CACHE).then((c) => c.put(req, copy));
+        }
+        return res;
+      }).catch(() => caches.match(req))
     );
     return;
   }

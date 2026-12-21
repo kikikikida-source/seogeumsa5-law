@@ -26,7 +26,7 @@
     checks: { seg: 'cross', tag: '전체', cat: '전체' },
     detail: null,
     scroll: { home: 0, charter: 0, laws: 0, checks: 0 },
-    bm: [], fs: 0, theme: 'light'
+    bm: [], fs: 0, theme: 'light', installed: false
   };
   var toastTimer = null;
 
@@ -248,6 +248,157 @@
   function toggleTheme() {
     applyTheme(S.theme === 'dark' ? 'light' : 'dark');
     toast(S.theme === 'dark' ? '다크 모드로 전환했어요' : '라이트 모드로 전환했어요');
+  }
+
+  /* ── 앱 설치(PWA) ─────────────────────────────── */
+  var deferredPrompt = null;
+  var installSheetLastFocus = null;
+  var INSTALL_IC = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4.2v9.4"/><path d="M8.4 10.2L12 13.8l3.6-3.6"/><path d="M5 16.4v1.4A1.9 1.9 0 0 0 6.9 19.7h10.2a1.9 1.9 0 0 0 1.9-1.9v-1.4"/></svg>';
+
+  function isStandaloneNow() {
+    return (W.matchMedia && W.matchMedia('(display-mode: standalone)').matches) || W.navigator.standalone === true;
+  }
+  function installPending() {
+    return !S.installed && !isStandaloneNow();
+  }
+  function installEnv() {
+    var ua = navigator.userAgent || '';
+    if (/KAKAOTALK/i.test(ua)) return 'kakao';
+    if (/iPhone|iPad|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) return 'ios';
+    if (/Android/i.test(ua)) return 'android';
+    return 'other';
+  }
+  function installCardHtml() {
+    return '<div class="installcard" id="installCard">' +
+      '<span class="ic" aria-hidden="true">' + INSTALL_IC + '</span>' +
+      '<span class="tx"><span class="t">홈 화면에 앱 설치</span><span class="s">인터넷 없이도 바로 열려요</span></span>' +
+      '<button type="button" class="installpill" data-install aria-label="홈 화면에 앱 설치">설치</button>' +
+    '</div>';
+  }
+  function syncInstallUI() {
+    var on = installPending();
+    if (!on) D.documentElement.classList.add('is-installed');
+    var b = D.getElementById('installBtn');
+    if (b) b.hidden = !on;
+    if (!on) {
+      var card = D.getElementById('installCard');
+      if (card) card.remove();
+    }
+  }
+  function markInstalled(showToast) {
+    S.installed = true;
+    D.documentElement.classList.add('is-installed');
+    var b = D.getElementById('installBtn');
+    if (b) b.hidden = true;
+    var card = D.getElementById('installCard');
+    if (card) card.remove();
+    closeInstallSheet();
+    if (showToast) toast('홈 화면에 앱을 설치했어요');
+  }
+  function handleBeforeInstall(e) {
+    e.preventDefault();
+    deferredPrompt = e;
+  }
+  function startInstall() {
+    if (!installPending()) return;
+    if (deferredPrompt) {
+      var p = deferredPrompt;
+      deferredPrompt = null;
+      try {
+        var r = p.prompt();
+        if (r && r.catch) r.catch(function () {});
+        if (p.userChoice && p.userChoice.then) {
+          p.userChoice.then(function (ch) {
+            if (ch && ch.outcome === 'accepted') toast('설치 창을 열었어요');
+          }).catch(function () {});
+        }
+      } catch (err) {
+        openInstallSheet();
+      }
+      return;
+    }
+    openInstallSheet();
+  }
+  function installStepList(steps) {
+    return '<ol class="sheet-steps">' + steps.map(function (s, i) {
+      return '<li><span class="step-n" aria-hidden="true">' + (i + 1) + '</span><span class="step-t">' + s + '</span></li>';
+    }).join('') + '</ol>';
+  }
+  function installSheetHtml(env) {
+    var grab = '<div class="sheet-grab" aria-hidden="true"></div>';
+    var close = '<button type="button" class="sheet-close" id="installSheetClose" data-install-close aria-label="닫기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 6.6l10.8 10.8M17.4 6.6L6.6 17.4"/></svg></button>';
+    var copyBtn = '<button type="button" class="sheet-btn secondary" data-install-copy>주소 복사</button>';
+    if (env === 'kakao') {
+      return grab + '<div class="sheet-head"><h2 id="installSheetTitle">카톡 안에서는 바로 설치할 수 없어요</h2>' + close + '</div>' +
+        '<p class="sheet-lead">브라우저로 열면 홈 화면에 앱처럼 설치할 수 있어요.</p>' +
+        installStepList(['오른쪽 아래 <b class="sheet-em">⋮</b> 누르기', '<b class="sheet-em">다른 브라우저로 열기</b> 선택', '열린 브라우저에서 <b class="sheet-em">앱 설치</b> 누르기']) +
+        '<div class="sheet-actions"><button type="button" class="sheet-btn primary" data-install-browser>다른 브라우저로 열기</button>' + copyBtn + '</div>';
+    }
+    if (env === 'ios') {
+      return grab + '<div class="sheet-head"><h2 id="installSheetTitle">앱으로 설치하는 방법</h2>' + close + '</div>' +
+        '<p class="sheet-lead">Safari 하단의 공유 버튼을 눌러 홈 화면에 추가하세요.</p>' +
+        installStepList(['하단 <b class="sheet-em">공유 버튼(□↑)</b> 누르기', '<b class="sheet-em">홈 화면에 추가</b> 선택', '오른쪽 위 <b class="sheet-em">추가</b> 누르기']) +
+        '<div class="sheet-actions">' + copyBtn + '</div>';
+    }
+    if (env === 'android') {
+      return grab + '<div class="sheet-head"><h2 id="installSheetTitle">앱으로 설치하는 방법</h2>' + close + '</div>' +
+        '<p class="sheet-lead">브라우저 메뉴에서 홈 화면에 추가하면 앱처럼 열려요.</p>' +
+        installStepList(['주소창 오른쪽 <b class="sheet-em">다운로드/메뉴(≡)</b> 누르기', '<b class="sheet-em">현재 페이지 추가</b> 선택', '<b class="sheet-em">홈 화면</b> 또는 <b class="sheet-em">앱 설치</b> 선택']) +
+        '<div class="sheet-actions"><button type="button" class="sheet-btn primary" data-install-copy>주소 복사</button></div>';
+    }
+    return grab + '<div class="sheet-head"><h2 id="installSheetTitle">앱으로 설치하는 방법</h2>' + close + '</div>' +
+      '<p class="sheet-lead">브라우저 주소창의 설치 아이콘을 누르면 홈 화면이나 바탕화면에 추가할 수 있어요.</p>' +
+      installStepList(['주소창 오른쪽 <b class="sheet-em">설치 아이콘</b> 누르기', '<b class="sheet-em">설치</b> 선택']) +
+      '<div class="sheet-actions">' + copyBtn + '</div>';
+  }
+  function openInstallSheet() {
+    var el = D.getElementById('installSheet');
+    if (!el) return;
+    installSheetLastFocus = D.activeElement;
+    var dlg = el.querySelector('.sheet');
+    if (!dlg) return;
+    dlg.innerHTML = installSheetHtml(installEnv());
+    el.hidden = false;
+    void el.offsetWidth;
+    el.classList.add('open');
+    D.documentElement.classList.add('sheet-open');
+    try { dlg.focus({ preventScroll: true }); } catch (e) {}
+  }
+  function closeInstallSheet() {
+    var el = D.getElementById('installSheet');
+    if (!el || el.hidden) return;
+    el.classList.remove('open');
+    D.documentElement.classList.remove('sheet-open');
+    setTimeout(function () { if (!el.classList.contains('open')) el.hidden = true; }, 260);
+    var lf = installSheetLastFocus;
+    installSheetLastFocus = null;
+    if (lf && lf.focus && D.contains(lf)) { try { lf.focus({ preventScroll: true }); } catch (e) {} }
+  }
+  function installUrl() {
+    return location.origin + location.pathname;
+  }
+  function copyInstallUrl() {
+    copyText(installUrl()).then(function (ok) { toast(ok ? '앱 주소를 복사했어요' : '주소를 복사하지 못했어요'); });
+  }
+  function openInstallInBrowser() {
+    var url = installUrl();
+    var intent = 'intent://' + url.replace(/^https:\/\//, '') + '#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=' + encodeURIComponent(url) + ';end';
+    toast('브라우저로 여는 중');
+    try { W.location.href = intent; } catch (e) { copyInstallUrl(); }
+  }
+  function bindInstall() {
+    W.addEventListener('beforeinstallprompt', handleBeforeInstall);
+    W.addEventListener('appinstalled', function () { markInstalled(true); });
+    D.addEventListener('keydown', function (e) {
+      if (e.key !== 'Escape') return;
+      var el = D.getElementById('installSheet');
+      if (el && !el.hidden) closeInstallSheet();
+    });
+    if (isStandaloneNow()) {
+      S.installed = true;
+      D.documentElement.classList.add('is-standalone');
+    }
+    syncInstallUI();
   }
 
   /* ── 조문 본문 줄바꿈·들여쓰기 파서 ───────────── */
@@ -495,6 +646,8 @@
       '<button type="button" class="bmcard" data-home-sub="bm"><span class="bm-ic" aria-hidden="true">★</span><span class="bm-tx"><span class="bm-t">저장한 조문</span><span class="bm-s">' +
       (S.bm.length ? S.bm.length + '개 저장됨 · 눌러서 모아보기' : '조문을 열고 ☆ 북마크를 누르면 여기에 모여요') +
       '</span></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.2 5.8L15.4 12l-6.2 6.2"/></svg></button>';
+
+    if (installPending()) h += installCardHtml();
 
     if (d.quickCases && d.quickCases.length) {
       h += '<div class="sec-title"><span>자주 묻는 질문</span><span class="sec-sub">' + d.quickCases.length + '개</span></div><div class="qc-list">' +
@@ -1123,6 +1276,12 @@
       if ((el = t.closest('[data-hdr-fs]'))) { cycleFs(); return; }
       if ((el = t.closest('[data-hdr-theme]'))) { toggleTheme(); return; }
       if ((el = t.closest('[data-hdr-share]'))) { shareApp(); return; }
+      if ((el = t.closest('[data-install]'))) { startInstall(); return; }
+      if ((el = t.closest('[data-install-close]'))) { closeInstallSheet(); return; }
+      if ((el = t.closest('[data-install-copy]'))) { copyInstallUrl(); return; }
+      if ((el = t.closest('[data-install-browser]'))) { openInstallInBrowser(); return; }
+      var sheetEl = D.getElementById('installSheet');
+      if (sheetEl && t === sheetEl) { closeInstallSheet(); return; }
       if ((el = t.closest('[data-qclear]'))) { clearSearch(); return; }
       if ((el = t.closest('[data-retry]'))) { W.location.reload(); return; }
       if ((el = t.closest('[data-bmc]'))) { toggleBm(el.getAttribute('data-bmc')); renderHomeBody(); return; }
@@ -1223,6 +1382,7 @@
     updateThemeBtn();
     updateFsBtn();
     bindSearch();
+    bindInstall();
     bindGlobal();
 
     load().then(function () {
