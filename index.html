@@ -33,7 +33,7 @@
 <link rel="icon" href="assets/icon-192.png?v=3" type="image/png">
 <link rel="icon" href="assets/icon-64.png?v=3" type="image/png" sizes="64x64">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png?v=3">
-<link rel="stylesheet" href="css/app.css?v=8">
+<link rel="stylesheet" href="css/app.css?v=9">
 <script>
 (function () {
   try {
@@ -83,7 +83,7 @@
       <div class="searchbox">
         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.9" cy="10.9" r="6.4"/><path d="M15.7 15.7L20.2 20.2"/></svg>
         <input id="q" type="search" inputmode="search" enterkeyhint="search" autocomplete="off" autocapitalize="off" spellcheck="false"
-               placeholder="정관·도정법·조례·쟁점 검색 (예: 해임, 제45조)" aria-label="법전 통합 검색">
+               placeholder="정관·도정법·조례 검색" aria-label="법전 통합 검색">
         <button type="button" class="qclear" id="qClear" data-qclear aria-label="검색어 지우기" hidden>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 6.6l10.8 10.8M17.4 6.6L6.6 17.4"/></svg>
         </button>
@@ -139,10 +139,14 @@
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="installSheetTitle" tabindex="-1"></div>
 </div>
 
+<div class="sheet-backdrop" id="jumpSheet" hidden>
+  <div class="sheet jump-sheet" role="dialog" aria-modal="true" aria-labelledby="jumpSheetTitle" tabindex="-1"></div>
+</div>
+
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
 <noscript><div class="noscript">이 법전을 보려면 자바스크립트를 켜 주세요.</div></noscript>
 
-<script src="js/app.js?v=7" defer></script>
+<script src="js/app.js?v=8" defer></script>
 </body>
 </html>

@@ -1,12 +1,12 @@
 /* 서금사5구역 법전 서비스워커 — 오프라인에서도 법전이 열리도록 자산·데이터를 캐시 */
-const VERSION = 'sg5law-v1-527';
+const VERSION = 'sg5law-v1-528';
 const CACHE = VERSION;
 const DATA_URL = './data/charter-law.json?v=527';
 const ASSETS = [
   './',
   './index.html',
-  './css/app.css?v=8',
-  './js/app.js?v=7',
+  './css/app.css?v=9',
+  './js/app.js?v=8',
   './manifest.json',
   DATA_URL,
   './assets/icon-64.png',

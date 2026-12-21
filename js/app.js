@@ -21,14 +21,18 @@
 
   var S = {
     tab: 'home', q: '', homeTag: null, homeSub: null,
-    charter: { chapter: '전체', tag: '전체' },
-    laws: { cat: 'all', tag: '전체', ch: '전체' },
-    checks: { seg: 'cross', tag: '전체', cat: '전체' },
-    detail: null,
+    searchType: 'all', searchLimits: { art: 20, chk: 20, cross: 20 },
+    charter: { chapter: '전체', tag: '전체', closedCh: {} },
+    laws: { cat: 'all', tag: '전체', ch: '전체', ordClosed: {} },
+    checks: { seg: 'cross', tag: '전체', cat: '전체', verdict: '전체', openChk: {}, openCross: {}, crossMore: {} },
+    detail: null, detailQuery: '', markIdx: -1,
     scroll: { home: 0, charter: 0, laws: 0, checks: 0 },
     bm: [], fs: 0, theme: 'light', installed: false, faqOpen: false
   };
   var toastTimer = null;
+  var FOLD_CHEV = '<svg class="fold-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M5.8 9.2L12 15.4l6.2-6.2"/></svg>';
+  var JUMP_CHEV = '<svg class="jump-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M5.8 9.2L12 15.4l6.2-6.2"/></svg>';
+  var VERDICTS = ['위배 위험', '절차·보완 필요', '법 우선 적용', '조건부 적법'];
 
   var TM = {
     c: { badge: 'b-c', label: '조합 정관' },
@@ -87,10 +91,15 @@
   function numToken(no) {
     var s = String(no == null ? '' : no).trim();
     s = s.replace(/^(영|조례)\s*/, '').replace(/^제\s*/, '').replace(/\s+/g, '');
-    var m = s.match(/^(\d+(?:의\d+)?)\s*조?$/);
-    return m ? m[1] : s;
+    var m = s.match(/^(\d+)(?:조의(\d+)|의(\d+))?\s*조?$/);
+    if (!m) return s;
+    var d = m[2] || m[3];
+    return d ? (m[1] + '의' + d) : m[1];
   }
-  function prettyNo(t) { return '제' + t + '조'; }
+  function prettyNo(t) {
+    var s = String(t);
+    return s.indexOf('의') !== -1 ? ('제' + s.replace('의', '조의')) : ('제' + s + '조');
+  }
   function docNoText(it) { return it.p === 'c' ? ('제' + it.a.no + '조') : prettyNo(it.t); }
   function docLabel(it) { return FDOC[it.p] + ' ' + docNoText(it); }
   function numVal(it) { var m = String(it.t).match(/^(\d+)(?:의(\d+))?$/); return m ? (+m[1]) * 100 + (m[2] ? +m[2] : 0) : 99999; }
@@ -379,6 +388,8 @@
       if (e.key !== 'Escape') return;
       var el = D.getElementById('installSheet');
       if (el && !el.hidden) closeInstallSheet();
+      var jsel = D.getElementById('jumpSheet');
+      if (jsel && !jsel.hidden) closeJumpSheet();
     });
     if (isStandaloneNow()) {
       S.installed = true;
@@ -431,11 +442,94 @@
     });
     return out;
   }
-  function linesHtml(text) {
+  /* ── 본문 참조 조문 자동 링크 + 검색어 하이라이트 ── */
+  var REF_RE = /(?:(도정법|도시\s*및\s*주거환경정비법|시행령|정관|조례|법|영)\s*)?제\s*(\d+(?:의\d+)?)\s*조/g;
+  var BRACKET_RE = /[「『]([^」』]{1,70})[」』]\s*$/;
+  var CONN_RE = /^[\s]*(?:내지|또는|및|과|와|,|·|ㆍ|부터|까지|~|∼|-)[\s]*$/;
+  function refTargetOfPrefix(pre) {
+    if (!pre) return '';
+    if (pre === '도정법' || pre === '도시및주거환경정비법' || pre === '법') return 'l';
+    if (pre === '영' || pre === '시행령') return 'd';
+    if (pre === '조례') return 'o';
+    if (pre === '정관') return 'c';
+    return '';
+  }
+  function bracketTarget(before) {
+    var m = String(before || '').match(BRACKET_RE);
+    if (!m) return null;
+    var name = m[1].replace(/\s+/g, '');
+    if (/도시및주거환경정비법시행령|같은법시행령/.test(name)) return 'd';
+    if (/도시및주거환경정비법/.test(name)) return 'l';
+    if (/부산광역시.*정비조례|도시및주거환경정비조례/.test(name)) return 'o';
+    if (/정관/.test(name)) return 'c';
+    return '';
+  }
+  function refLinkHtml(text, terms, it) {
+    var raw = String(text == null ? '' : text);
+    var out = '', cursor = 0, lastRef = null, m;
+    REF_RE.lastIndex = 0;
+    while ((m = REF_RE.exec(raw))) {
+      var full = m[0], end = m.index + full.length;
+      var preRaw = (m[1] || '').replace(/\s+/g, '');
+      var jeIdx = full.indexOf('제');
+      var tokenStart = m.index;
+      if (preRaw && jeIdx > 0) {
+        var prevCh = m.index > 0 ? raw.charAt(m.index - 1) : '';
+        if (prevCh && /[가-힣]/.test(prevCh)) { preRaw = ''; tokenStart = m.index + jeIdx; }
+      }
+      var tokenText = raw.slice(tokenStart, end);
+      var noTok = String(m[2]);
+      var before = raw.slice(0, tokenStart);
+      var target = '', external = false;
+      if (preRaw) {
+        target = refTargetOfPrefix(preRaw);
+      } else {
+        var bt = bracketTarget(before);
+        if (bt !== null) {
+          if (bt) target = bt; else external = true;
+        } else if (lastRef && CONN_RE.test(raw.slice(lastRef.end, tokenStart))) {
+          target = lastRef.target; external = lastRef.external;
+        } else {
+          target = it.p;
+        }
+      }
+      var key = target ? (target + noTok) : '';
+      var linked = !external && key && BY[key];
+      if (linked) {
+        out += hl(raw.slice(cursor, tokenStart), terms) +
+          '<button type="button" class="reflink" data-doc="' + esc(key) + '">' + hl(tokenText, terms) + '</button>';
+      } else {
+        out += hl(raw.slice(cursor, end), terms);
+      }
+      lastRef = { target: target, external: external, end: end };
+      cursor = end;
+    }
+    out += hl(raw.slice(cursor), terms);
+    return out;
+  }
+  function linesHtml(text, terms, it) {
     return parseLines(text).map(function (l) {
-      if (!l.mk) return '<div class="ln lv' + l.lv + ' nomk"><span class="tx">' + esc(l.tx) + '</span></div>';
-      return '<div class="ln lv' + l.lv + '"><span class="mk" aria-hidden="false">' + esc(l.mk) + '</span><span class="tx">' + esc(l.tx) + '</span></div>';
+      var tx = it ? refLinkHtml(l.tx, terms, it) : hl(l.tx, terms);
+      if (!l.mk) return '<div class="ln lv' + l.lv + ' nomk"><span class="tx">' + tx + '</span></div>';
+      return '<div class="ln lv' + l.lv + '"><span class="mk" aria-hidden="false">' + esc(l.mk) + '</span><span class="tx">' + tx + '</span></div>';
     }).join('');
+  }
+
+  /* ── 중복 요약 박스 판정 (요약이 본문 앞부분을 그대로 옮긴 경우 숨김) ── */
+  function normSummaryText(s) {
+    return String(s || '').replace(/<[^<>]*>/g, '').replace(/\s+/g, '').replace(/[\u2460-\u2473\u3251-\u325F]+/g, '').replace(/(…|\.)+$/g, '');
+  }
+  function isDupSummary(summary, text) {
+    if (String(summary || '').trim() === String(text || '').trim()) return true;
+    var ns = normSummaryText(summary), nt = normSummaryText(text);
+    if (!ns || !nt) return false;
+    if (nt.indexOf(ns) === 0) return true;
+    if (ns.length >= 20) {
+      var lcp = 0, n = Math.min(ns.length, nt.length);
+      while (lcp < n && ns.charAt(lcp) === nt.charAt(lcp)) lcp++;
+      if (lcp / ns.length >= 0.85) return true;
+    }
+    return false;
   }
 
   /* ── 조문 카드/스니펫 ─────────────────────────── */
@@ -499,16 +593,27 @@
     if (!h) return '';
     return '<div class="blk refs"><h4>근거 조문</h4><div class="refchips">' + h + '</div></div>';
   }
-  function checkCard(c, terms) {
+  function chkRefCount(c) { return (c.charter || []).length + (c.law || []).length; }
+  function checkCard(c, terms, expanded) {
     var v = VCLS[c.verdict] || c.state || 'warn';
-    return '<article class="card chk" id="chk-' + esc(c.id) + '" data-chk="' + esc(c.id) + '">' +
-      '<div class="chk-top"><h3>' + hl(c.title, terms) + '</h3><span class="vbadge v-' + v + '">' + esc(c.verdict || VLBL[c.state] || c.state) + '</span></div>' +
-      '<p class="chk-q">' + hl(c.q, terms) + '</p>' +
-      '<p class="chk-sum">' + hl(c.summary, terms) + '</p>' +
-      blk('issues', '주요 쟁점', arr(c.issues), terms) +
-      blk('probs', '예상 리스크', arr(c.problems), terms) +
-      blk('acts', '실무 대응', arr(c.action), terms) +
-      refsBlk(c) +
+    var open = !!expanded;
+    var nRef = chkRefCount(c);
+    return '<article class="card chk' + (open ? ' open' : '') + '" id="chk-' + esc(c.id) + '" data-chk="' + esc(c.id) + '">' +
+      '<button type="button" class="chk-head" data-chk-toggle="' + esc(c.id) + '" aria-expanded="' + (open ? 'true' : 'false') + '" aria-controls="chkb-' + esc(c.id) + '">' +
+        '<span class="chk-main">' +
+          '<span class="chk-top"><span class="vbadge v-' + v + '">' + esc(c.verdict || VLBL[c.state] || c.state) + '</span>' +
+          (nRef ? '<span class="chk-refn">근거 조문 ' + nRef + '</span>' : '') + '</span>' +
+          '<span class="chk-h3">' + hl(c.title, terms) + '</span>' +
+          '<span class="chk-one">' + hl(c.q, terms) + '</span>' +
+        '</span>' + FOLD_CHEV +
+      '</button>' +
+      '<div class="chk-fold" id="chkb-' + esc(c.id) + '"><div class="chk-fold-in"><div class="chk-body">' +
+        '<p class="chk-sum">' + hl(c.summary, terms) + '</p>' +
+        blk('issues', '주요 쟁점', arr(c.issues), terms) +
+        blk('probs', '예상 리스크', arr(c.problems), terms) +
+        blk('acts', '실무 대응', arr(c.action), terms) +
+        refsBlk(c) +
+      '</div></div></div>' +
     '</article>';
   }
   function checkResCard(c, terms) {
@@ -518,20 +623,34 @@
       '<span class="rc-title">' + hl(c.title, terms) + '</span>' +
       '<span class="rc-text">' + hl(c.q, terms) + '</span></button>';
   }
-  function crossCard(pair, terms) {
+  function crossCard(pair, terms, expanded, showMore) {
     var ch = pair.ch, a = ch.a;
-    var h = '<article class="card cross">' +
-      '<div class="cross-head"><span class="k">조합 정관 제' + a.no + '조</span><span class="t">' + hl(a.title || '', terms) + '</span></div>' +
-      '<div class="pair">' +
-        '<div class="side"><div class="side-top"><span class="badge b-c">조합 정관</span><b>' + esc(docNoText(ch)) + '</b></div>' +
-          '<p>' + hl((a.text || '').replace(/\n/g, ' '), terms) + '</p>' +
-          '<button type="button" class="side-btn" data-doc="' + esc(ch.key) + '">정관 전문 보기</button></div>';
-    pair.rels.forEach(function (l) {
+    var rels = pair.rels || [];
+    var open = !!expanded;
+    var over = rels.length > 3;
+    var shownRels = (over && !showMore) ? rels.slice(0, 3) : rels;
+    var hiddenN = rels.length - shownRels.length;
+    var h = '<article class="card cross' + (open ? ' open' : '') + '" data-pair="' + esc(ch.key) + '">' +
+      '<button type="button" class="cross-head-btn" data-cross-toggle="' + esc(ch.key) + '" aria-expanded="' + (open ? 'true' : 'false') + '" aria-controls="crossb-' + esc(ch.key) + '">' +
+        '<span class="cross-main"><span class="cross-head"><span class="k">조합 정관 제' + a.no + '조</span><span class="t">' + hl(a.title || '', terms) + '</span></span>' +
+        '<span class="cross-one">' + hl((a.text || '').replace(/\s+/g, ' '), terms) + '</span></span>' +
+        '<span class="cross-meta"><span class="cbadge">연결 ' + rels.length + '</span>' + FOLD_CHEV + '</span>' +
+      '</button>' +
+      '<div class="cross-fold" id="crossb-' + esc(ch.key) + '"><div class="cross-fold-in"><div class="cross-body">' +
+        '<div class="pair">' +
+          '<div class="side"><div class="side-top"><span class="badge b-c">조합 정관</span><b>' + esc(docNoText(ch)) + '</b></div>' +
+            '<p>' + hl((a.text || '').replace(/\n/g, ' '), terms) + '</p>' +
+            '<button type="button" class="side-btn" data-doc="' + esc(ch.key) + '">정관 전문 보기</button></div>';
+    shownRels.forEach(function (l) {
       h += '<div class="side"><div class="side-top"><span class="badge ' + TM[l.p].badge + '">' + esc(TM[l.p].label) + '</span><b>' + esc(docNoText(l)) + ' ' + hl(l.a.title || '', terms) + '</b></div>' +
         '<p>' + hl(l.a.summary || String(l.a.text || '').slice(0, 140), terms) + '</p>' +
         '<button type="button" class="side-btn" data-doc="' + esc(l.key) + '">' + esc(TM[l.p].label) + ' 전문 보기</button></div>';
     });
-    return h + '</div></article>';
+    h += '</div>';
+    if (hiddenN > 0) {
+      h += '<button type="button" class="more-link" data-cross-more="' + esc(ch.key) + '">외 ' + hiddenN + '개 더 보기</button>';
+    }
+    return h + '</div></div></div></article>';
   }
 
   /* ── 홈·검색 ──────────────────────────────────── */
@@ -684,15 +803,17 @@
     var h = '<div class="vhead" style="display:flex;align-items:center;justify-content:space-between;gap:8px">' +
       '<div><h2>주제 · ' + esc(tag) + '</h2><p>조문 ' + items.length + '건 · 적법 체크 ' + checks.length + '건</p></div>' +
       '<button type="button" class="backbtn" data-home-tag="' + esc(tag) + '"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.6 5.4L8 12l6.6 6.6"/></svg>주제 닫기</button></div>';
-    h += '<div class="chips-wrap" style="margin-top:10px">' + TOPICS.map(function (t) {
+    /* 주제 칩은 3줄 반복 대신 가로 1줄 스크롤로 */
+    h += '<div class="chiprow topic-chips" role="group" aria-label="주제 변경">' + TOPICS.map(function (t) {
       return '<button type="button" class="chip" data-home-tag="' + esc(t) + '" aria-pressed="' + (t === tag ? 'true' : 'false') + '">' + esc(t) + '</button>';
     }).join('') + '</div>';
-    if (checks.length) {
-      h += '<div class="sec-title"><span>적법 체크</span><span class="sec-sub">' + checks.length + '건</span></div><div class="list">' +
-        checks.map(function (c) { return checkResCard(c, null); }).join('') + '</div>';
-    }
+    /* 부제 순서(조문 먼저)와 같게 조문 → 실무 적법 체크 순 */
     h += '<div class="sec-title"><span>조문</span><span class="sec-sub">' + items.length + '건</span></div>';
     h += items.length ? '<div class="list">' + items.map(function (it) { return artCard(it, null, true); }).join('') + '</div>' : '<div class="empty">이 주제에 해당하는 조문이 없어요.</div>';
+    if (checks.length) {
+      h += '<div class="sec-title"><span>실무 적법 체크</span><span class="sec-sub">' + checks.length + '건</span></div><div class="list">' +
+        checks.map(function (c) { return checkResCard(c, null); }).join('') + '</div>';
+    }
     return h;
   }
 
@@ -717,28 +838,55 @@
       if (matchAll(hay, terms)) pairs.push(p);
     });
 
-    var total = arts.length;
-    var h = '<div class="count-line">‘<b>' + esc(q) + '</b>’ 검색 · 조문 <b>' + total + '</b>건' +
-      (checks.length ? ' · 적법 체크 <b>' + checks.length + '</b>건' : '') +
-      (pairs.length ? ' · 대조 <b>' + pairs.length + '</b>쌍' : '') + '</div>';
+    var total = arts.length, nChk = checks.length, nPair = pairs.length;
+    var ftype = S.searchType || 'all';
+    if ((ftype === 'art' && !total) || (ftype === 'chk' && !nChk) || (ftype === 'cross' && !nPair)) ftype = 'all';
+    var countHtml = '<div class="count-line">‘<b>' + esc(q) + '</b>’ 검색 · 조문 <b>' + total + '</b>건' +
+      (nChk ? ' · 적법 체크 <b>' + nChk + '</b>건' : '') +
+      (nPair ? ' · 대조 <b>' + nPair + '</b>쌍' : '') + '</div>';
 
-    if (!total && !checks.length && !pairs.length) {
-      return h + '<div class="empty">‘' + esc(q) + '’에 대한 결과가 없어요.<br>다른 낱말이나 조 번호(예: 제45조)로 찾아보세요.</div>';
+    if (!total && !nChk && !nPair) {
+      return countHtml + '<div class="empty">‘' + esc(q) + '’에 대한 결과가 없어요.<br>다른 낱말이나 조 번호(예: 제45조)로 찾아보세요.</div>';
     }
-    if (total) {
-      var cap = 60, shown = arts.slice(0, cap);
-      h += '<div class="list">' + shown.map(function (x) { return artCard(x.it, terms, true); }).join('') + '</div>';
-      if (total > cap) h += '<p class="note-line">상위 ' + cap + '건만 보여 드려요. 검색어를 더 좁혀 보세요.</p>';
+
+    var h = '<div class="search-filterbar"><div class="chiprow" role="group" aria-label="검색 결과 유형">' +
+      '<button type="button" class="chip" data-search-type="all" aria-pressed="' + (ftype === 'all' ? 'true' : 'false') + '">전체</button>' +
+      '<button type="button" class="chip" data-search-type="art" aria-pressed="' + (ftype === 'art' ? 'true' : 'false') + '">조문 <span class="n">' + total + '</span></button>' +
+      (nChk ? '<button type="button" class="chip" data-search-type="chk" aria-pressed="' + (ftype === 'chk' ? 'true' : 'false') + '">체크 <span class="n">' + nChk + '</span></button>' : '') +
+      (nPair ? '<button type="button" class="chip" data-search-type="cross" aria-pressed="' + (ftype === 'cross' ? 'true' : 'false') + '">대조 <span class="n">' + nPair + '</span></button>' : '') +
+      '</div></div>' + countHtml;
+
+    var lim = S.searchLimits || (S.searchLimits = { art: 20, chk: 20, cross: 20 });
+    function moreBtn(kind, remaining, unit) {
+      var add = Math.min(20, remaining);
+      return '<button type="button" class="morebtn" data-search-more="' + kind + '">더 보기 (+' + add + unit + ')</button>';
     }
-    if (checks.length) {
-      var cs = checks.slice(0, 6);
-      h += '<div class="sec-title"><span>관련 적법 체크</span><span class="sec-sub">' + checks.length + '건' + (checks.length > cs.length ? ' · 상위 ' + cs.length + '건' : '') + '</span></div>' +
-        '<div class="list">' + cs.map(function (c) { return checkResCard(c, terms); }).join('') + '</div>';
+
+    if (ftype === 'all' || ftype === 'art') {
+      if (total) {
+        var cap = Math.min(total, lim.art);
+        h += '<div class="sec-title"><span>조문</span><span class="sec-sub">' + total + '건' + (total > cap ? ' · ' + cap + '건 표시' : '') + '</span></div>';
+        h += '<div class="list">' + arts.slice(0, cap).map(function (x) { return artCard(x.it, terms, true); }).join('') + '</div>';
+        if (total > cap) h += moreBtn('art', total - cap, '건');
+      }
     }
-    if (pairs.length) {
-      var ps = pairs.slice(0, 4);
-      h += '<div class="sec-title"><span>정관↔도정법 대조</span><span class="sec-sub">' + pairs.length + '쌍' + (pairs.length > ps.length ? ' · 상위 ' + ps.length + '쌍' : '') + '</span></div>' +
-        '<div class="list">' + ps.map(function (p) { return crossCard(p, terms); }).join('') + '</div>';
+    if (ftype === 'all' || ftype === 'chk') {
+      if (nChk) {
+        var ccap = ftype === 'chk' ? Math.min(nChk, lim.chk) : Math.min(nChk, 6);
+        h += '<div class="sec-title"><span>관련 적법 체크</span><span class="sec-sub">' + nChk + '건' + (nChk > ccap ? ' · ' + ccap + '건 표시' : '') + '</span></div>' +
+          '<div class="list">' + checks.slice(0, ccap).map(function (c) { return checkResCard(c, terms); }).join('') + '</div>';
+        if (ftype === 'chk') { if (nChk > ccap) h += moreBtn('chk', nChk - ccap, '건'); }
+        else if (nChk > ccap) h += '<button type="button" class="morebtn" data-search-type="chk">적법 체크 ' + nChk + '건 모두 보기 ›</button>';
+      }
+    }
+    if (ftype === 'all' || ftype === 'cross') {
+      if (nPair) {
+        var pcap = ftype === 'cross' ? Math.min(nPair, lim.cross) : Math.min(nPair, 4);
+        h += '<div class="sec-title"><span>정관↔도정법·시행령 대조</span><span class="sec-sub">' + nPair + '쌍' + (nPair > pcap ? ' · ' + pcap + '쌍 표시' : '') + '</span></div>' +
+          '<div class="list">' + pairs.slice(0, pcap).map(function (p) { return crossCard(p, terms, !!S.checks.openCross[p.ch.key], !!S.checks.crossMore[p.ch.key]); }).join('') + '</div>';
+        if (ftype === 'cross') { if (nPair > pcap) h += moreBtn('cross', nPair - pcap, '쌍'); }
+        else if (nPair > pcap) h += '<button type="button" class="morebtn" data-search-type="cross">대조 ' + nPair + '쌍 모두 보기 ›</button>';
+      }
     }
     return h;
   }
@@ -760,9 +908,10 @@
       if (st.tag !== '전체' && (it.a.tags || []).indexOf(st.tag) === -1) return false;
       return true;
     });
-    h += '<div class="count-line">' +
-      (st.chapter === '전체' ? '조합정관 <b>' + list.length + '</b>조 / 전체 ' + CH_LIST.length + '조' : '<b>' + esc(chLabel(st.chapter)) + '</b> · ' + list.length + '조') +
-      (st.tag !== '전체' ? ' · 주제 <b>' + esc(st.tag) + '</b>' : '') + '</div>';
+    var countTxt = (st.chapter === '전체' ? '조합정관 <b>' + list.length + '</b>조 / 전체 ' + CH_LIST.length + '조' : '<b>' + esc(chLabel(st.chapter)) + '</b> · ' + list.length + '조') +
+      (st.tag !== '전체' ? ' · 주제 <b>' + esc(st.tag) + '</b>' : '');
+    h += '<div class="listbar"><div class="count-line">' + countTxt + '</div>' +
+      '<button type="button" class="jumpbtn" data-jump-open="c" aria-haspopup="dialog">조문 바로가기' + JUMP_CHEV + '</button></div>';
 
     if (!list.length) {
       h += '<div class="empty">조건에 맞는 정관 조문이 없어요.</div>';
@@ -775,8 +924,12 @@
       });
       order.sort(function (a, b) { return chapNum(a) - chapNum(b); });
       order.forEach(function (c) {
-        h += '<h3 class="chhead">' + esc(c) + ' <span class="ch-n">' + byCh[c].length + '조</span></h3><div class="list">' +
-          byCh[c].map(function (it) { return artCard(it, null, false); }).join('') + '</div>';
+        var open = !st.closedCh[c];
+        h += '<button type="button" class="chhead" data-fold-ch="' + esc(c) + '" aria-expanded="' + (open ? 'true' : 'false') + '">' +
+          '<span class="chh-t">' + esc(c) + ' <span class="ch-n">' + byCh[c].length + '조</span></span>' + FOLD_CHEV + '</button>';
+        if (open) {
+          h += '<div class="list">' + byCh[c].map(function (it) { return artCard(it, null, false); }).join('') + '</div>';
+        }
       });
     } else {
       h += '<div class="list">' + list.map(function (it) { return artCard(it, null, false); }).join('') + '</div>';
@@ -788,6 +941,20 @@
   }
 
   /* ── 법령·조례 탭 ─────────────────────────────── */
+  function fmtDate(s) {
+    var m = String(s || '').match(/(\d{4})\.\s*(\d{1,2})\.\s*(\d{1,2})\./);
+    return m ? (m[1] + '.' + (+m[2]) + '.' + (+m[3]) + '.') : '';
+  }
+  function lawMetaLine(cat) {
+    var meta = DATA.meta || {}, lmeta = meta.law || {}, ometa = meta.ordinance || {};
+    var ld = fmtDate(lmeta.enforced) || '2026.7.1.';
+    var dd = fmtDate(lmeta.decree) || ld;
+    var od = fmtDate(ometa.enforced) || '2025.10.1.';
+    if (cat === 'l') return ld + ' 시행 · 법제처 원문 기준';
+    if (cat === 'd') return dd + ' 시행 · 법제처 원문 기준';
+    if (cat === 'o') return od + ' 시행 · 자치법규 원문 기준';
+    return ld + ' 도정법·시행령 시행 · ' + od + ' 부산 조례 시행';
+  }
   function renderLaws() {
     var body = D.getElementById('lawsBody');
     if (!body || !DATA) return;
@@ -802,7 +969,7 @@
       o: { t: '부산 조례', s: ometa.title || '부산광역시 도시 및 주거환경정비 조례' }
     };
     var head = heads[st.cat] || heads.all;
-    var h = '<div class="vhead"><h2>' + esc(head.t) + '</h2><p>' + esc(head.s) + '</p></div>';
+    var h = '<div class="vhead"><h2>' + esc(head.t) + '</h2><p>' + esc(head.s) + '</p><div class="vmeta">' + esc(lawMetaLine(st.cat)) + '</div></div>';
 
     if (st.cat === 'o') {
       h += '<div class="chiprow" role="group" aria-label="조례 장별 보기">' + ['전체'].concat(ORD_CHAPTERS).map(function (c) {
@@ -819,16 +986,27 @@
     }
     var list = pools.filter(keep);
 
+    var countTxt;
     if (st.cat === 'all') {
       var counts = { l: 0, d: 0, o: 0 };
       list.forEach(function (it) { counts[it.p]++; });
-      h += '<div class="count-line">도정법 <b>' + counts.l + '</b>조 · 시행령 <b>' + counts.d + '</b>조 · 부산 조례 <b>' + counts.o + '</b>조' +
-        (st.tag !== '전체' ? ' · 주제 <b>' + esc(st.tag) + '</b>' : '') + '</div>';
+      countTxt = '도정법 <b>' + counts.l + '</b>조 · 시행령 <b>' + counts.d + '</b>조 · 부산 조례 <b>' + counts.o + '</b>조' +
+        (st.tag !== '전체' ? ' · 주제 <b>' + esc(st.tag) + '</b>' : '');
     } else {
       var label = st.cat === 'l' ? '도정법' : st.cat === 'd' ? '시행령' : '부산 조례';
-      h += '<div class="count-line">' + label + ' <b>' + list.length + '</b>조 / 전체 ' + pools.length + '조' +
+      countTxt = label + ' <b>' + list.length + '</b>조 / 전체 ' + pools.length + '조' +
         (st.tag !== '전체' ? ' · 주제 <b>' + esc(st.tag) + '</b>' : '') +
-        (st.cat === 'o' && st.ch !== '전체' ? ' · <b>' + esc(chLabel(st.ch)) + '</b>' : '') + '</div>';
+        (st.cat === 'o' && st.ch !== '전체' ? ' · <b>' + esc(chLabel(st.ch)) + '</b>' : '');
+    }
+    if (st.cat === 'all') {
+      h += '<div class="listbar"><div class="count-line">' + countTxt + '</div></div>' +
+        '<div class="chiprow jump-trio" role="group" aria-label="조문 바로가기">' +
+        '<button type="button" class="jumpbtn sm" data-jump-open="l" aria-haspopup="dialog">도정법 바로가기</button>' +
+        '<button type="button" class="jumpbtn sm" data-jump-open="d" aria-haspopup="dialog">시행령 바로가기</button>' +
+        '<button type="button" class="jumpbtn sm" data-jump-open="o" aria-haspopup="dialog">부산 조례 바로가기</button></div>';
+    } else {
+      h += '<div class="listbar"><div class="count-line">' + countTxt + '</div>' +
+        '<button type="button" class="jumpbtn" data-jump-open="' + st.cat + '" aria-haspopup="dialog">조문 바로가기' + JUMP_CHEV + '</button></div>';
     }
 
     if (!list.length) {
@@ -841,15 +1019,17 @@
       ];
       groups.forEach(function (g) {
         if (!g.arr.length) return;
-        h += '<h3 class="chhead">' + esc(g.name) + ' <span class="ch-n">' + g.arr.length + '조</span></h3><div class="list">' +
+        h += '<h3 class="chhead plain">' + esc(g.name) + ' <span class="ch-n">' + g.arr.length + '조</span></h3><div class="list">' +
           g.arr.map(function (it) { return artCard(it, null, false); }).join('') + '</div>';
       });
     } else if (st.cat === 'o' && st.ch === '전체') {
       ORD_CHAPTERS.forEach(function (c) {
         var sub = list.filter(function (it) { return it.a.chapter === c; });
         if (!sub.length) return;
-        h += '<h3 class="chhead">' + esc(c) + ' <span class="ch-n">' + sub.length + '조</span></h3><div class="list">' +
-          sub.map(function (it) { return artCard(it, null, false); }).join('') + '</div>';
+        var open = !st.ordClosed[c];
+        h += '<button type="button" class="chhead" data-fold-ord="' + esc(c) + '" aria-expanded="' + (open ? 'true' : 'false') + '">' +
+          '<span class="chh-t">' + esc(c) + ' <span class="ch-n">' + sub.length + '조</span></span>' + FOLD_CHEV + '</button>';
+        if (open) h += '<div class="list">' + sub.map(function (it) { return artCard(it, null, false); }).join('') + '</div>';
       });
     } else {
       h += '<div class="list">' + list.map(function (it) { return artCard(it, null, false); }).join('') + '</div>';
@@ -857,7 +1037,6 @@
 
     if (st.cat === 'o' && st.ch === '전체' && st.tag === '전체') {
       var add = ometa.addenda || [], forms = ometa.forms || [];
-      if (ometa.enforced) h += '<p class="note-line">' + esc(ometa.enforced) + (ometa.source ? ' · ' + esc(ometa.source) : '') + '</p>';
       if (add.length || forms.length) {
         h += '<details class="addenda"><summary>부칙 ' + add.length + '건 · 별표·별지서식 ' + forms.length + '건 보기</summary><div class="add-body">' +
           add.map(function (x) { return '<details><summary>' + esc(x.heading || '부칙') + '</summary><p>' + esc(x.text || '') + '</p></details>'; }).join('') +
@@ -869,13 +1048,16 @@
   }
 
   /* ── 대조·체크 탭 ─────────────────────────────── */
+  function verdictShort(v) {
+    return v === '절차·보완 필요' ? '절차 보완' : v === '법 우선 적용' ? '법 우선' : v === '조건부 적법' ? '조건부' : v;
+  }
   function renderChecks() {
     var body = D.getElementById('checksBody');
     if (!body || !DATA) return;
     var st = S.checks;
     var nCross = PAIRS.length, nCheck = (DATA.checks || []).length;
 
-    var h = '<div class="vhead"><h2>대조·체크</h2><p>정관과 도정법을 나란히 보고, 실무 쟁점 ' + nCheck + '가지를 점검합니다.</p></div>';
+    var h = '<div class="vhead"><h2>대조·체크</h2><p>정관과 도정법·시행령을 나란히 대조하고, 실무 쟁점 ' + nCheck + '가지를 점검합니다.</p></div>';
     h += '<div class="seg2" role="tablist" aria-label="대조와 체크" style="margin-top:8px">' +
       '<button type="button" role="tab" data-seg="cross" aria-selected="' + (st.seg === 'cross' ? 'true' : 'false') + '">정관↔도정법 대조 <span class="n">' + nCross + '</span></button>' +
       '<button type="button" role="tab" data-seg="check" aria-selected="' + (st.seg === 'check' ? 'true' : 'false') + '">실무 적법 체크 <span class="n">' + nCheck + '</span></button></div>';
@@ -887,8 +1069,10 @@
         if ((p.ch.a.tags || []).indexOf(st.tag) !== -1) return true;
         return p.rels.some(function (l) { return (l.a.tags || []).indexOf(st.tag) !== -1; });
       });
-      h += '<div class="count-line">정관↔도정법 대조 <b>' + rows.length + '</b>쌍' + (st.tag !== '전체' ? ' · 주제 <b>' + esc(st.tag) + '</b>' : '') + '</div>';
-      h += rows.length ? '<div class="list">' + rows.map(function (p) { return crossCard(p, null); }).join('') + '</div>'
+      var allCrossOpen = rows.length && rows.every(function (p) { return !!st.openCross[p.ch.key]; });
+      h += '<div class="foldbar"><div class="count-line">정관↔도정법·시행령 대조 <b>' + rows.length + '</b>쌍 <span class="cl-note">(시행령 포함)</span>' + (st.tag !== '전체' ? ' · 주제 <b>' + esc(st.tag) + '</b>' : '') + '</div>' +
+        '<button type="button" class="foldall" data-cross-all aria-pressed="' + (allCrossOpen ? 'true' : 'false') + '">' + (allCrossOpen ? '전체 접기' : '전체 펼치기') + '</button></div>';
+      h += rows.length ? '<div class="list">' + rows.map(function (p) { return crossCard(p, null, !!st.openCross[p.ch.key], !!st.crossMore[p.ch.key]); }).join('') + '</div>'
         : '<div class="empty">이 주제에 연결된 대조 조문이 없어요.</div>';
     } else {
       var cats = ['전체'];
@@ -896,10 +1080,26 @@
       h += '<div class="chiprow" role="group" aria-label="체크 주제">' + cats.map(function (c) {
         return '<button type="button" class="chip" data-chk-cat="' + esc(c) + '" aria-pressed="' + (st.cat === c ? 'true' : 'false') + '">' + esc(c) + '</button>';
       }).join('') + '</div>';
-      var list = (DATA.checks || []).filter(function (c) { return st.cat === '전체' || c.cat === st.cat; });
-      h += '<div class="count-line">실무 적법 체크 <b>' + list.length + '</b>항목' + (st.cat !== '전체' ? ' · 주제 <b>' + esc(st.cat) + '</b>' : '') + '</div>';
-      h += list.length ? '<div class="list">' + list.map(function (c) { return checkCard(c, null); }).join('') + '</div>'
-        : '<div class="empty">해당 주제의 체크 항목이 없어요.</div>';
+      var vcounts = {};
+      (DATA.checks || []).forEach(function (c) { if (c.verdict) vcounts[c.verdict] = (vcounts[c.verdict] || 0) + 1; });
+      var vlist = ['전체'].concat(VERDICTS.filter(function (v) { return vcounts[v]; }));
+      h += '<div class="chiprow verdictrow" role="group" aria-label="판정별 보기">' + vlist.map(function (v) {
+        var lab = v === '전체' ? '전체' : verdictShort(v);
+        var cnt = v === '전체' ? nCheck : (vcounts[v] || 0);
+        return '<button type="button" class="chip" data-chk-verdict="' + esc(v) + '" aria-pressed="' + (st.verdict === v ? 'true' : 'false') + '">' + esc(lab) + ' <span class="n">' + cnt + '</span></button>';
+      }).join('') + '</div>';
+      var list = (DATA.checks || []).filter(function (c) {
+        if (st.cat !== '전체' && c.cat !== st.cat) return false;
+        if (st.verdict !== '전체' && c.verdict !== st.verdict) return false;
+        return true;
+      });
+      var allChkOpen = list.length && list.every(function (c) { return !!st.openChk[c.id]; });
+      h += '<div class="foldbar"><div class="count-line">실무 적법 체크 <b>' + list.length + '</b>항목' +
+        (st.cat !== '전체' ? ' · 주제 <b>' + esc(st.cat) + '</b>' : '') +
+        (st.verdict !== '전체' ? ' · 판정 <b>' + esc(verdictShort(st.verdict)) + '</b>' : '') + '</div>' +
+        '<button type="button" class="foldall" data-chk-all aria-pressed="' + (allChkOpen ? 'true' : 'false') + '">' + (allChkOpen ? '전체 접기' : '전체 펼치기') + '</button></div>';
+      h += list.length ? '<div class="list">' + list.map(function (c) { return checkCard(c, null, !!st.openChk[c.id]); }).join('') + '</div>'
+        : '<div class="empty">해당 조건의 체크 항목이 없어요.</div>';
     }
     body.innerHTML = h;
   }
@@ -909,6 +1109,7 @@
     var it = BY[key];
     if (!it) return;
     var a = it.a, p = it.p, isC = p === 'c';
+    var terms = S.detailQuery ? termsOf(S.detailQuery) : null;
     var kicker;
     if (p === 'c') kicker = (a.chapter || '') + ' · 제' + a.no + '조';
     else if (p === 'l') kicker = '도시 및 주거환경정비법 · ' + docNoText(it);
@@ -916,8 +1117,8 @@
     else kicker = (a.chapter ? a.chapter + ' · ' : '') + '부산광역시 도시 및 주거환경정비 조례 · ' + docNoText(it);
 
     var summary = '';
-    if (!isC && a.summary && String(a.summary).trim() && String(a.summary).trim() !== String(a.text || '').trim()) {
-      summary = '<div class="dt-summary">' + esc(a.summary) + '</div>';
+    if (!isC && a.summary && String(a.summary).trim() && !isDupSummary(a.summary, a.text)) {
+      summary = '<div class="dt-summary">' + hl(a.summary, terms) + '</div>';
     }
 
     var relDocs = [];
@@ -934,28 +1135,47 @@
       cks = (DATA.checks || []).filter(function (c) { return tags.indexOf(c.cat) !== -1; }).slice(0, 3);
     }
 
+    var pool = p === 'c' ? CH_LIST : p === 'l' ? LAW_LIST : p === 'd' ? DEC_LIST : ORD_LIST;
+    var idx = -1;
+    for (var i = 0; i < pool.length; i++) { if (pool[i].key === key) { idx = i; break; } }
+    var prev = idx > 0 ? pool[idx - 1] : null;
+    var next = idx >= 0 && idx + 1 < pool.length ? pool[idx + 1] : null;
+
     var bm = S.bm.indexOf(key) !== -1;
+    var quick = '';
+    if (relDocs.length) {
+      quick += '<button type="button" class="qchip" data-scroll-to="rel-docs"><span>관련 정관·법령</span><span class="n">' + relDocs.length + '</span><span class="arr" aria-hidden="true">↓</span></button>';
+    }
+    if (cks.length) {
+      quick += '<button type="button" class="qchip" data-scroll-to="rel-checks"><span>관련 실무 체크</span><span class="n">' + cks.length + '</span><span class="arr" aria-hidden="true">↓</span></button>';
+    }
+    var qbar = S.detailQuery
+      ? '<div class="dt-qbar" id="dtQbar" hidden><span class="qbar-t">검색어 ‘<b>' + esc(S.detailQuery) + '</b>’ <b id="dtQCount">0</b>곳</span><button type="button" class="qnext" data-mark-next>다음 ›</button></div>'
+      : '';
+
     var h = '<div class="dt-topbar"><button type="button" class="backbtn" data-dt-back><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.6 5.4L8 12l6.6 6.6"/></svg>목록으로</button></div>' +
+      qbar +
       '<div class="dt-actions">' +
         '<button type="button" class="actbtn" id="dtBmBtn" data-bm-toggle="' + esc(key) + '" aria-pressed="' + (bm ? 'true' : 'false') + '"><span class="st" aria-hidden="true">' + (bm ? '★' : '☆') + '</span><span class="lb">' + (bm ? '저장됨' : '북마크') + '</span></button>' +
         '<button type="button" class="actbtn" data-copy-text="' + esc(key) + '"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8.8" y="8.8" width="10.6" height="10.6" rx="2.3"/><path d="M15.4 5.2H6.6A1.6 1.6 0 0 0 5 6.8v8.8"/></svg>원문 복사</button>' +
         '<button type="button" class="actbtn" data-copy-link="' + esc(key) + '"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.2 13.8a4.1 4.1 0 0 0 5.8 0l2.8-2.8a4.1 4.1 0 0 0-5.8-5.8l-1.1 1.1"/><path d="M13.8 10.2a4.1 4.1 0 0 0-5.8 0l-2.8 2.8a4.1 4.1 0 0 0 5.8 5.8l1.1-1.1"/></svg>조문 링크 복사</button>' +
       '</div>' +
+      (quick ? '<div class="dt-quicknav" role="group" aria-label="관련 조문 바로가기">' + quick + '</div>' : '') +
       '<article class="card dt">' +
         '<div class="dt-kicker">' + esc(kicker) + '</div>' +
-        '<h1 class="dt-title">' + esc(a.title || '') + (a.deleted ? ' <span class="dt-kicker">(삭제)</span>' : '') + '</h1>' +
+        '<h1 class="dt-title">' + hl(a.title || '', terms) + (a.deleted ? ' <span class="dt-kicker">(삭제)</span>' : '') + '</h1>' +
         summary +
-        '<div class="dt-body"><div class="al">' + linesHtml(a.text || '') + '</div></div>' +
+        '<div class="dt-body"><div class="al">' + linesHtml(a.text || '', terms, it) + '</div></div>' +
       '</article>';
 
     if (relDocs.length) {
-      h += '<div class="relsec"><h3>' + (isC ? '연관 대조 조문 · 도정법·시행령' : '연관 대조 조문 · 조합 정관') + '</h3><div class="relchips">' +
+      h += '<div class="relsec" id="rel-docs"><h3>' + (isC ? '연관 대조 조문 · 도정법·시행령' : '연관 대조 조문 · 조합 정관') + '</h3><div class="relchips">' +
         relDocs.map(function (r) {
           return '<button type="button" class="relchip" data-doc="' + esc(r.key) + '"><span class="rc-tag">' + esc(TM[r.p].label) + '</span><span>' + esc(docNoText(r) + ' ' + (r.a.title || '')) + '</span></button>';
         }).join('') + '</div></div>';
     }
     if (cks.length) {
-      h += '<div class="relsec"><h3>관련 적법 체크</h3><div class="relchips">' +
+      h += '<div class="relsec" id="rel-checks"><h3>관련 적법 체크</h3><div class="relchips">' +
         cks.map(function (c) {
           return '<button type="button" class="relchip chkchip" data-check="' + esc(c.id) + '"><span class="rc-tag">적법 체크</span><span>' + esc(c.title) + '</span></button>';
         }).join('') + '</div></div>';
@@ -963,7 +1183,24 @@
     if (p === 'o') {
       h += '<p class="dt-note">부산광역시 도시 및 주거환경정비 조례 · 부칙 ' + ((DATA.meta && DATA.meta.ordinanceAddendaCount) || 0) + '건 수록</p>';
     }
+
+    h += '<div class="dt-nav" role="navigation" aria-label="이전·다음 조문"><div class="dt-nav-in">' +
+      (prev
+        ? '<button type="button" class="dtnav-btn prev" data-doc="' + esc(prev.key) + '"><span class="dn-dir">‹ 이전</span><span class="dn-no">' + esc(docNoText(prev)) + '</span><span class="dn-t">' + esc(prev.a.title || '') + '</span></button>'
+        : '<button type="button" class="dtnav-btn prev" disabled><span class="dn-dir">‹ 이전</span><span class="dn-t">첫 조문</span></button>') +
+      (next
+        ? '<button type="button" class="dtnav-btn next" data-doc="' + esc(next.key) + '"><span class="dn-dir">다음 ›</span><span class="dn-no">' + esc(docNoText(next)) + '</span><span class="dn-t">' + esc(next.a.title || '') + '</span></button>'
+        : '<button type="button" class="dtnav-btn next" disabled><span class="dn-dir">다음 ›</span><span class="dn-t">마지막 조문</span></button>') +
+      '</div></div><div class="dt-endspace" aria-hidden="true"></div>';
+
     D.getElementById('detailBody').innerHTML = h;
+    S.markIdx = -1;
+    var bar = D.getElementById('dtQbar');
+    if (bar) {
+      var mk = D.querySelectorAll('#detailBody .dt mark');
+      if (mk.length) { bar.hidden = false; var qc = D.getElementById('dtQCount'); if (qc) qc.textContent = String(mk.length); }
+      else bar.hidden = true;
+    }
     D.title = docNoText(it) + ' ' + (a.title || '') + ' · 서금사5구역 법전';
   }
 
@@ -1017,12 +1254,17 @@
 
   /* 히스토리 상태: 의미 있는 화면 이동마다 pushState, 뒤로가기(popstate) 시 복원 */
   function snapshot(extra) {
+    function onIds(map) { var out = []; for (var k in map) if (map[k]) out.push(k); return out; }
     var st = {
       sg5Law: 1,
       tab: S.tab,
       q: S.q || '',
       topicTag: S.homeTag || null,
       homeSub: S.homeSub || null,
+      searchType: S.searchType || 'all',
+      searchArtLimit: (S.searchLimits && S.searchLimits.art) || 20,
+      searchChkLimit: (S.searchLimits && S.searchLimits.chk) || 20,
+      searchCrossLimit: (S.searchLimits && S.searchLimits.cross) || 20,
       charterChap: S.charter.chapter,
       charterTag: S.charter.tag,
       lawCat: S.laws.cat,
@@ -1031,6 +1273,11 @@
       checkMode: S.checks.seg,
       checkTag: S.checks.tag,
       checkCat: S.checks.cat,
+      checkVerdict: S.checks.verdict || '전체',
+      checkOpen: onIds(S.checks.openChk || {}),
+      crossOpen: onIds(S.checks.openCross || {}),
+      crossMore: onIds(S.checks.crossMore || {}),
+      detailQuery: S.detailQuery || '',
       doc: S.detail || null,
       scrollY: W.scrollY || 0
     };
@@ -1080,11 +1327,22 @@
       S.checks.seg = st.checkMode || 'cross';
       S.checks.tag = st.checkTag || '전체';
       S.checks.cat = st.checkCat || '전체';
+      S.checks.verdict = st.checkVerdict || '전체';
+      S.checks.openChk = {}; arr(st.checkOpen).forEach(function (id) { S.checks.openChk[id] = 1; });
+      S.checks.openCross = {}; arr(st.crossOpen).forEach(function (k) { S.checks.openCross[k] = 1; });
+      S.checks.crossMore = {}; arr(st.crossMore).forEach(function (k) { S.checks.crossMore[k] = 1; });
+      S.searchType = st.searchType || 'all';
+      S.searchLimits = { art: st.searchArtLimit || 20, chk: st.searchChkLimit || 20, cross: st.searchCrossLimit || 20 };
+      S.detailQuery = st.detailQuery || '';
       S.tab = st.tab || 'home';
       S.detail = (st.doc && BY[st.doc]) ? st.doc : null;
     } else {
       // 상태 없는 엔트리: URL의 doc로 폴백
       var key = normalizeDoc(new URLSearchParams(location.search).get('doc'));
+      S.checks.openChk = {}; S.checks.openCross = {}; S.checks.crossMore = {};
+      S.checks.verdict = '전체';
+      S.searchType = 'all'; S.searchLimits = { art: 20, chk: 20, cross: 20 };
+      S.detailQuery = '';
       if (key && BY[key]) {
         var p = BY[key].p;
         S.tab = p === 'c' ? 'charter' : 'laws';
@@ -1111,6 +1369,7 @@
     if (st && st.focusCheck) {
       var el = D.getElementById('chk-' + st.focusCheck);
       if (el) {
+        el.classList.add('open');
         el.scrollIntoView({ block: 'start' });
         el.classList.add('flash');
         setTimeout(function () { el.classList.remove('flash'); }, 1600);
@@ -1131,6 +1390,9 @@
     if (!it) { toast('조문을 찾을 수 없어요'); return; }
     if (S.detail === key) return;
     captureScroll();
+    var fromSearch = !S.detail && S.tab === 'home' && !S.homeTag && !S.homeSub && String(S.q || '').trim();
+    if (fromSearch) S.detailQuery = String(S.q).trim();
+    else if (!S.detail) S.detailQuery = '';
     if (!S.detail) S.scroll[S.tab] = W.scrollY;
     S.detail = key;
     renderDetail(key);
@@ -1144,6 +1406,7 @@
     var cur = history.state;
     if (cur && cur.sg5Law && cur.doc) { history.back(); return; }
     S.detail = null;
+    S.detailQuery = '';
     if (S.tab === 'detail' || !S.tab) S.tab = 'home';
     renderTab(S.tab);
     refreshChrome(S.tab);
@@ -1170,7 +1433,7 @@
       return;
     }
     captureScroll();
-    if (wasDetail) S.detail = null;
+    if (wasDetail) { S.detail = null; S.detailQuery = ''; }
     else S.scroll[S.tab] = W.scrollY;
     S.tab = tab;
     if (resetLaws) { S.laws.cat = 'all'; S.laws.tag = '전체'; S.laws.ch = '전체'; }
@@ -1202,10 +1465,12 @@
   function gotoCheck(id) {
     if (!CHECK_BY_ID[id]) return;
     captureScroll();
-    if (S.detail) S.detail = null;
+    if (S.detail) { S.detail = null; S.detailQuery = ''; }
     S.checks.seg = 'check';
     S.checks.cat = '전체';
     S.checks.tag = '전체';
+    S.checks.verdict = '전체';
+    S.checks.openChk[id] = 1;
     S.tab = 'checks';
     renderTab('checks');
     refreshChrome('checks');
@@ -1214,11 +1479,161 @@
     setTimeout(function () {
       var el = D.getElementById('chk-' + id);
       if (el) {
+        el.classList.add('open');
         el.scrollIntoView({ block: 'start' });
         el.classList.add('flash');
         setTimeout(function () { el.classList.remove('flash'); }, 1600);
       }
     }, 40);
+  }
+
+  function toggleAllFold(kind, btn) {
+    var sel = kind === 'chk' ? '.chk' : '.cross';
+    var cards = D.querySelectorAll('#checksBody ' + sel);
+    if (!cards.length) return;
+    var anyClosed = Array.prototype.some.call(cards, function (c) { return !c.classList.contains('open'); });
+    Array.prototype.forEach.call(cards, function (c) {
+      var id = c.getAttribute(kind === 'chk' ? 'data-chk' : 'data-pair');
+      if (kind === 'chk') S.checks.openChk[id] = anyClosed; else S.checks.openCross[id] = anyClosed;
+      c.classList.toggle('open', anyClosed);
+      var hb = c.querySelector(kind === 'chk' ? '.chk-head' : '.cross-head-btn');
+      if (hb) hb.setAttribute('aria-expanded', anyClosed ? 'true' : 'false');
+    });
+    if (btn) {
+      btn.textContent = anyClosed ? '전체 접기' : '전체 펼치기';
+      btn.setAttribute('aria-pressed', anyClosed ? 'true' : 'false');
+    }
+    replaceHistory();
+  }
+
+  /* ── 조문 바로가기 목차 시트 ──────────────────── */
+  var jumpLastFocus = null;
+  function jumpTitle(kind) { return kind === 'c' ? '조합정관' : kind === 'l' ? '도정법' : kind === 'd' ? '시행령' : '부산 조례'; }
+  function jumpSheetHtml(kind) {
+    var pool = kind === 'c' ? CH_LIST : kind === 'l' ? LAW_LIST : kind === 'd' ? DEC_LIST : ORD_LIST;
+    var grab = '<div class="sheet-grab" aria-hidden="true"></div>';
+    var close = '<button type="button" class="sheet-close" data-jump-close aria-label="닫기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 6.6l10.8 10.8M17.4 6.6L6.6 17.4"/></svg></button>';
+    var h = grab + '<div class="sheet-head"><h2 id="jumpSheetTitle">조문 바로가기 · ' + jumpTitle(kind) + '</h2>' + close + '</div>' +
+      '<p class="sheet-lead">' + pool.length + '조 · ' + ((kind === 'c' || kind === 'o') ? '장 목록이나 조 번호' : '번호 구간이나 조 번호') + '로 바로 이동하세요.</p>';
+    if (kind === 'c' || kind === 'o') {
+      var chapters = kind === 'c' ? CH_CHAPTERS : ORD_CHAPTERS;
+      h += '<div class="jump-sec">장 목록</div><div class="jump-list">';
+      chapters.forEach(function (c) {
+        var n = pool.filter(function (it) { return it.a.chapter === c; }).length;
+        h += '<button type="button" class="jump-item" data-jump-ch="' + esc(c) + '" data-jump-kind="' + kind + '"><span>' + esc(c) + '</span><span class="jn">' + n + '조 ›</span></button>';
+      });
+      h += '</div>';
+    } else {
+      h += '<div class="jump-sec">번호 구간</div><div class="jump-ranges">';
+      var max = 0;
+      pool.forEach(function (it) { var m = String(it.t).match(/^(\d+)/); if (m && +m[1] > max) max = +m[1]; });
+      for (var s = 1; s <= max; s += 10) {
+        var e = Math.min(max, s + 9);
+        var target = null;
+        for (var i = 0; i < pool.length; i++) {
+          var mm = String(pool[i].t).match(/^(\d+)/);
+          if (mm && +mm[1] >= s && +mm[1] <= e) { target = pool[i]; break; }
+        }
+        if (!target) continue;
+        h += '<button type="button" class="jump-range" data-jump-doc="' + esc(target.key) + '">' + s + '–' + e + '</button>';
+      }
+      h += '</div>';
+    }
+    h += '<div class="jump-sec">조문 번호로 바로 이동</div>' +
+      '<div class="jump-go"><input type="text" class="jump-input" id="jumpNo" inputmode="numeric" autocomplete="off" spellcheck="false" placeholder="번호 (예: 45 또는 45의2)" aria-label="조문 번호"><button type="button" class="jump-go-btn" data-jump-no data-jump-kind="' + kind + '">이동</button></div>';
+    return h;
+  }
+  function openJumpSheet(kind) {
+    if (kind !== 'c' && kind !== 'l' && kind !== 'd' && kind !== 'o') return;
+    var el = D.getElementById('jumpSheet');
+    if (!el) return;
+    jumpLastFocus = D.activeElement;
+    var dlg = el.querySelector('.sheet');
+    if (!dlg) return;
+    dlg.innerHTML = jumpSheetHtml(kind);
+    el.hidden = false;
+    void el.offsetWidth;
+    el.classList.add('open');
+    D.documentElement.classList.add('sheet-open');
+    try { dlg.focus({ preventScroll: true }); } catch (e) {}
+    var inp = D.getElementById('jumpNo');
+    if (inp) inp.addEventListener('keydown', function (ev) {
+      if (ev.key === 'Enter') { ev.preventDefault(); jumpByInput(kind); }
+    });
+  }
+  function closeJumpSheet() {
+    var el = D.getElementById('jumpSheet');
+    if (!el || el.hidden) return;
+    el.classList.remove('open');
+    var ins = D.getElementById('installSheet');
+    if (!ins || ins.hidden) D.documentElement.classList.remove('sheet-open');
+    setTimeout(function () { if (!el.classList.contains('open')) el.hidden = true; }, 260);
+    var lf = jumpLastFocus;
+    jumpLastFocus = null;
+    if (lf && lf.focus && D.contains(lf)) { try { lf.focus({ preventScroll: true }); } catch (e) {} }
+  }
+  function parseJumpNo(raw) {
+    var s = String(raw || '').replace(/\s+/g, '').replace(/^제/, '').replace(/^(\d+)조의(\d+)$/, '$1의$2').replace(/조$/, '');
+    var m = s.match(/^(\d+)(?:의(\d+))?$/);
+    if (!m) return '';
+    return m[2] ? (m[1] + '의' + m[2]) : m[1];
+  }
+  function jumpByInput(kind) {
+    var inp = D.getElementById('jumpNo');
+    var tok = parseJumpNo(inp ? inp.value : '');
+    if (!tok) { toast('조 번호를 숫자로 입력해 주세요 (예: 45)'); return; }
+    var key = kind + tok;
+    if (!BY[key]) { toast(jumpTitle(kind) + '에 제' + tok + '조는 없어요'); return; }
+    doJumpDoc(key);
+  }
+  function scrollToInBody(hostId, selector, filterFn, offset) {
+    var host = D.getElementById(hostId);
+    if (!host) return;
+    var els = Array.prototype.slice.call(host.querySelectorAll(selector));
+    var el = filterFn ? els.filter(filterFn)[0] : els[0];
+    if (!el) return;
+    var y = el.getBoundingClientRect().top + (W.scrollY || 0) - (offset || 124);
+    W.scrollTo(0, Math.max(0, y));
+    el.classList.add('hit');
+    setTimeout(function () { el.classList.remove('hit'); }, 1400);
+  }
+  function doJumpDoc(key) {
+    var it = BY[key];
+    if (!it) { toast('해당 조문이 없어요'); return; }
+    closeJumpSheet();
+    var p = it.p;
+    if (p === 'c') {
+      S.tab = 'charter'; S.detail = null; S.detailQuery = '';
+      S.charter.chapter = '전체'; S.charter.tag = '전체';
+      if (it.a.chapter) S.charter.closedCh[it.a.chapter] = false;
+      renderCharter(); refreshChrome('charter'); pushHistory();
+    } else {
+      S.tab = 'laws'; S.detail = null; S.detailQuery = '';
+      S.laws.cat = p; S.laws.tag = '전체'; S.laws.ch = '전체';
+      if (p === 'o' && it.a.chapter) S.laws.ordClosed[it.a.chapter] = false;
+      renderLaws(); refreshChrome('laws'); pushHistory();
+    }
+    setTimeout(function () {
+      scrollToInBody(p === 'c' ? 'charterBody' : 'lawsBody', '[data-doc]', function (x) { return x.getAttribute('data-doc') === key; }, 124);
+    }, 40);
+  }
+  function doJumpChapter(kind, chLabel) {
+    closeJumpSheet();
+    if (kind === 'c') {
+      S.tab = 'charter'; S.detail = null; S.detailQuery = '';
+      S.charter.chapter = '전체'; S.charter.tag = '전체'; S.charter.closedCh[chLabel] = false;
+      renderCharter(); refreshChrome('charter'); pushHistory();
+      setTimeout(function () {
+        scrollToInBody('charterBody', '[data-fold-ch]', function (x) { return x.getAttribute('data-fold-ch') === chLabel; }, 122);
+      }, 40);
+    } else if (kind === 'o') {
+      S.tab = 'laws'; S.detail = null; S.detailQuery = '';
+      S.laws.cat = 'o'; S.laws.tag = '전체'; S.laws.ch = '전체'; S.laws.ordClosed[chLabel] = false;
+      renderLaws(); refreshChrome('laws'); pushHistory();
+      setTimeout(function () {
+        scrollToInBody('lawsBody', '[data-fold-ord]', function (x) { return x.getAttribute('data-fold-ord') === chLabel; }, 122);
+      }, 40);
+    }
   }
 
   /* ── 헤더 동작 ────────────────────────────────── */
@@ -1243,6 +1658,7 @@
     var q = D.getElementById('q');
     if (q) q.value = '';
     S.q = ''; S.homeTag = null; S.homeSub = null;
+    S.searchType = 'all'; S.searchLimits = { art: 20, chk: 20, cross: 20 }; S.detailQuery = '';
     syncClear();
     renderHomeBody();
     replaceHistory({ scrollY: 0, doc: null });
@@ -1263,6 +1679,8 @@
       var enterSearch = moving || (!prevQ && !!nextQ);
       S.q = q.value;
       S.homeTag = null; S.homeSub = null;
+      S.searchType = 'all'; S.searchLimits = { art: 20, chk: 20, cross: 20 };
+      S.detailQuery = '';
       syncClear();
       if (S.detail) S.detail = null;
       if (S.tab !== 'home') { S.tab = 'home'; showView('home'); updateDock('home'); }
@@ -1275,11 +1693,109 @@
     syncClear();
   }
 
+  function updateSearchPlaceholder() {
+    var q = D.getElementById('q');
+    if (!q) return;
+    var full = '정관·도정법·조례·쟁점 검색 (예: 해임, 제45조)';
+    var short = '정관·도정법·조례 검색';
+    q.setAttribute('placeholder', ((W.innerWidth || 390) >= 420) ? full : short);
+  }
   function bindGlobal() {
     D.addEventListener('click', function (e) {
       var t = e.target;
       if (!t || !t.closest) return;
       var el;
+      var js = D.getElementById('jumpSheet');
+      if (js && t === js) { closeJumpSheet(); return; }
+      if ((el = t.closest('[data-jump-open]'))) { openJumpSheet(el.getAttribute('data-jump-open')); return; }
+      if ((el = t.closest('[data-jump-close]'))) { closeJumpSheet(); return; }
+      if ((el = t.closest('[data-jump-ch]'))) { doJumpChapter(el.getAttribute('data-jump-kind'), el.getAttribute('data-jump-ch')); return; }
+      if ((el = t.closest('[data-jump-doc]'))) { doJumpDoc(el.getAttribute('data-jump-doc')); return; }
+      if ((el = t.closest('[data-jump-no]'))) { jumpByInput(el.getAttribute('data-jump-kind')); return; }
+      if ((el = t.closest('[data-fold-ch]'))) {
+        var fch = el.getAttribute('data-fold-ch');
+        S.charter.closedCh[fch] = !S.charter.closedCh[fch];
+        var fsy = W.scrollY; renderCharter(); W.scrollTo(0, fsy); return;
+      }
+      if ((el = t.closest('[data-fold-ord]'))) {
+        var foc = el.getAttribute('data-fold-ord');
+        S.laws.ordClosed[foc] = !S.laws.ordClosed[foc];
+        var osy = W.scrollY; renderLaws(); W.scrollTo(0, osy); return;
+      }
+      if ((el = t.closest('[data-chk-toggle]'))) {
+        var ctid = el.getAttribute('data-chk-toggle');
+        var con = !S.checks.openChk[ctid];
+        S.checks.openChk[ctid] = con;
+        var ccard = el.closest('.chk');
+        if (ccard) ccard.classList.toggle('open', !!con);
+        el.setAttribute('aria-expanded', con ? 'true' : 'false');
+        replaceHistory();
+        return;
+      }
+      if ((el = t.closest('[data-cross-toggle]'))) {
+        var xk = el.getAttribute('data-cross-toggle');
+        var xon = !S.checks.openCross[xk];
+        S.checks.openCross[xk] = xon;
+        var xcard = el.closest('.cross');
+        if (xcard) xcard.classList.toggle('open', !!xon);
+        el.setAttribute('aria-expanded', xon ? 'true' : 'false');
+        replaceHistory();
+        return;
+      }
+      if ((el = t.closest('[data-cross-more]'))) {
+        var mk = el.getAttribute('data-cross-more');
+        S.checks.crossMore[mk] = 1;
+        var msy = W.scrollY;
+        if (S.tab === 'checks') renderChecks(); else renderHomeBody();
+        W.scrollTo(0, msy);
+        replaceHistory();
+        return;
+      }
+      if ((el = t.closest('[data-chk-all]'))) { toggleAllFold('chk', el); return; }
+      if ((el = t.closest('[data-cross-all]'))) { toggleAllFold('cross', el); return; }
+      if ((el = t.closest('[data-chk-verdict]'))) {
+        S.checks.verdict = el.getAttribute('data-chk-verdict');
+        renderChecks();
+        replaceHistory();
+        return;
+      }
+      if ((el = t.closest('[data-search-type]'))) {
+        S.searchType = el.getAttribute('data-search-type');
+        renderHomeBody();
+        replaceHistory();
+        return;
+      }
+      if ((el = t.closest('[data-search-more]'))) {
+        var mty = el.getAttribute('data-search-more');
+        if (!S.searchLimits) S.searchLimits = { art: 20, chk: 20, cross: 20 };
+        S.searchLimits[mty] = (S.searchLimits[mty] || 20) + 20;
+        var ssy = W.scrollY;
+        renderHomeBody();
+        W.scrollTo(0, ssy);
+        replaceHistory();
+        return;
+      }
+      if ((el = t.closest('[data-mark-next]'))) {
+        var mks = D.querySelectorAll('#detailBody .dt mark');
+        if (!mks.length) return;
+        S.markIdx = (S.markIdx + 1) % mks.length;
+        Array.prototype.forEach.call(mks, function (m) { m.classList.remove('mark-cur'); });
+        var mcur = mks[S.markIdx];
+        mcur.classList.add('mark-cur');
+        try { mcur.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e2) { mcur.scrollIntoView(); }
+        var qc = D.getElementById('dtQCount');
+        if (qc) qc.textContent = (S.markIdx + 1) + '/' + mks.length;
+        return;
+      }
+      if ((el = t.closest('[data-scroll-to]'))) {
+        var sid = el.getAttribute('data-scroll-to');
+        var starget = D.getElementById(sid);
+        if (starget) {
+          var sty = starget.getBoundingClientRect().top + (W.scrollY || 0) - 70;
+          try { W.scrollTo({ top: Math.max(0, sty), behavior: 'smooth' }); } catch (e3) { W.scrollTo(0, Math.max(0, sty)); }
+        }
+        return;
+      }
       if ((el = t.closest('[data-hdr-fs]'))) { cycleFs(); return; }
       if ((el = t.closest('[data-hdr-theme]'))) { toggleTheme(); return; }
       if ((el = t.closest('[data-hdr-share]'))) { shareApp(); return; }
@@ -1398,6 +1914,8 @@
     if (mc) mc.setAttribute('content', S.theme === 'dark' ? '#000000' : '#F2F2F7');
     updateThemeBtn();
     updateFsBtn();
+    updateSearchPlaceholder();
+    W.addEventListener('resize', updateSearchPlaceholder);
     bindSearch();
     bindInstall();
     bindGlobal();
