@@ -240,7 +240,7 @@
     S.theme = t === 'dark' ? 'dark' : 'light';
     D.documentElement.setAttribute('data-theme', S.theme);
     var mc = D.querySelector('meta[name="theme-color"]');
-    if (mc) mc.setAttribute('content', S.theme === 'dark' ? '#0B0F17' : '#F5F7FB');
+    if (mc) mc.setAttribute('content', S.theme === 'dark' ? '#000000' : '#F2F2F7');
     try { localStorage.setItem('sg5law:theme', S.theme); } catch (e) {}
     updateThemeBtn();
   }
@@ -464,10 +464,10 @@
   }
 
   var HOME_ICONS = {
-    c: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 5.2A2.2 2.2 0 0 1 6.7 3H19v15.2H6.7a2.2 2.2 0 0 0-2.2 2.2z"/><path d="M4.5 20.4A2.2 2.2 0 0 1 6.7 18.2H19"/><path d="M8.6 7.2h6.6M8.6 10.8h4.6"/></svg>',
-    l: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M5 7.5h14M8 20h8"/><path d="M5 7.5L2.8 13h4.4zM19 7.5L16.8 13h4.4z"/></svg>',
-    d: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14v16H5z"/><path d="M8.5 8h7M8.5 12h7M8.5 16h4.5"/></svg>',
-    o: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 4.5H4z"/><path d="M6 9.5V18M10 9.5V18M14 9.5V18M18 9.5V18M3.5 20.5h17"/></svg>'
+    c: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5.5A2.5 2.5 0 0 1 7.5 3H19v15H7.5A2.5 2.5 0 0 0 5 20.5z"/><path d="M5 20.5A2.5 2.5 0 0 1 7.5 18H19"/><path d="M9 7.5h6M9 11.2h4"/></svg>',
+    l: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4.5v15M5.5 7.5h13M8.5 19.5h7"/><path d="M5.5 7.5L3.2 13h4.6zM18.5 7.5L16.2 13h4.6z"/><path d="M3.2 13a2.3 2.3 0 0 0 4.6 0M16.2 13a2.3 2.3 0 0 0 4.6 0"/></svg>',
+    d: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.5 3.5H7.5a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h9a2 2 0 0 0 2-2V8.5z"/><path d="M13.5 3.5v5h5"/><path d="M9 13h6M9 16.5h4"/></svg>',
+    o: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 9.5L12 4l8.5 5.5z"/><path d="M6.2 10.4v6.1M10 10.4v6.1M14 10.4v6.1M17.8 10.4v6.1"/><path d="M4 19.8h16"/></svg>'
   };
 
   function homeDefaultHtml() {
@@ -481,8 +481,8 @@
     var h = '<div class="sec-title"><span>4대 법전</span><span class="sec-sub">누르면 바로 목록으로</span></div><div class="lawgrid">' +
       cards.map(function (c) {
         return '<button type="button" class="lawcard lc-' + c.k + '" data-home-law="' + c.k + '">' +
-          '<span class="lc-top"><span class="lc-ic">' + HOME_ICONS[c.k] + '</span><svg class="lc-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span>' +
-          '<span class="lc-count">' + c.count + '조</span><span class="lc-name">' + esc(c.name) + '</span><span class="lc-sub">' + esc(c.sub) + '</span></button>';
+          '<span class="lc-top"><span class="lc-ic">' + HOME_ICONS[c.k] + '</span><svg class="lc-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 6l6 6-6 6"/></svg></span>' +
+          '<span class="lc-name">' + esc(c.name) + '</span><span class="lc-sub">' + esc(c.sub) + '</span></button>';
       }).join('') + '</div>';
 
     h += '<div class="sec-title"><span>자주 찾는 주제</span><span class="sec-sub">' + TOPICS.length + '개 주제</span></div><div class="chips-wrap">' +
@@ -493,13 +493,13 @@
     h += '<div class="sec-title"><span>내 저장</span><span class="sec-sub">이 기기에 기억해요</span></div>' +
       '<button type="button" class="bmcard" data-home-sub="bm"><span class="bm-ic" aria-hidden="true">★</span><span class="bm-tx"><span class="bm-t">저장한 조문</span><span class="bm-s">' +
       (S.bm.length ? S.bm.length + '개 저장됨 · 눌러서 모아보기' : '조문을 열고 ☆ 북마크를 누르면 여기에 모여요') +
-      '</span></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>';
+      '</span></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 6l6 6-6 6"/></svg></button>';
 
     if (d.quickCases && d.quickCases.length) {
       h += '<div class="sec-title"><span>자주 묻는 질문</span><span class="sec-sub">' + d.quickCases.length + '개</span></div><div class="qc-list">' +
         d.quickCases.map(function (qc) {
           var cid = quickCheckId(qc);
-          return '<button type="button" class="qc-item" data-check="' + esc(cid) + '"><span class="qc-q" aria-hidden="true">Q</span><span class="qc-t">' + esc(qc) + '</span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>';
+          return '<button type="button" class="qc-item" data-check="' + esc(cid) + '"><span class="qc-q" aria-hidden="true">Q</span><span class="qc-t">' + esc(qc) + '</span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 6l6 6-6 6"/></svg></button>';
         }).join('') + '</div>';
     }
     return h;
@@ -1035,7 +1035,7 @@
     S.fs = getFs();
     S.theme = D.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
     var mc = D.querySelector('meta[name="theme-color"]');
-    if (mc) mc.setAttribute('content', S.theme === 'dark' ? '#0B0F17' : '#F5F7FB');
+    if (mc) mc.setAttribute('content', S.theme === 'dark' ? '#000000' : '#F2F2F7');
     updateThemeBtn();
     updateFsBtn();
     bindSearch();
