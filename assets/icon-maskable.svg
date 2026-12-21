@@ -1,33 +1,33 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="서금사5 법전 마스커블 아이콘">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="서금사5구역 법전 마스커블 아이콘">
   <defs>
     <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#3B86FF"/>
+      <stop offset="0" stop-color="#4A92FF"/>
       <stop offset="0.55" stop-color="#1B64F2"/>
       <stop offset="1" stop-color="#0A3FC2"/>
     </linearGradient>
-    <radialGradient id="glow" cx="0.28" cy="0.2" r="0.85">
-      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.28"/>
+    <radialGradient id="glow" cx="0.28" cy="0.18" r="0.9">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.30"/>
       <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
     </radialGradient>
     <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#FFE08A"/>
-      <stop offset="1" stop-color="#FFC64D"/>
+      <stop offset="0" stop-color="#FFE7A6"/>
+      <stop offset="1" stop-color="#F4B63A"/>
     </linearGradient>
   </defs>
   <rect width="512" height="512" fill="url(#bg)"/>
   <rect width="512" height="512" fill="url(#glow)"/>
   <g transform="translate(256 256) scale(0.78) translate(-256 -256)">
     <g fill="none" stroke="#FFFFFF" stroke-linecap="round" stroke-linejoin="round">
-      <path d="M256 146V372" stroke-width="24"/>
-      <path d="M138 172H374" stroke-width="24"/>
-      <path d="M138 172L102 248" stroke-width="13"/>
-      <path d="M138 172L174 248" stroke-width="13"/>
-      <path d="M374 172L338 248" stroke-width="13"/>
-      <path d="M374 172L410 248" stroke-width="13"/>
-      <path d="M192 372H320" stroke-width="26"/>
+      <path d="M256 154V388" stroke-width="22"/>
+      <path d="M136 174H376" stroke-width="22"/>
+      <path d="M192 388H320" stroke-width="24"/>
+      <path d="M160 174L108 266M160 174L212 266" stroke-width="12"/>
+      <path d="M352 174L300 266M352 174L404 266" stroke-width="12"/>
+      <path d="M108 266H212" stroke-width="12"/>
+      <path d="M300 266H404" stroke-width="12"/>
     </g>
-    <circle cx="256" cy="140" r="21" fill="url(#gold)"/>
-    <path d="M98 248H178C178 286 159 304 138 304C117 304 98 286 98 248Z" fill="url(#gold)"/>
-    <path d="M334 248H414C414 286 395 304 374 304C353 304 334 286 334 248Z" fill="url(#gold)"/>
+    <circle cx="256" cy="132" r="19" fill="url(#gold)"/>
+    <path d="M108 266H212C212 308 190 330 160 330C130 330 108 308 108 266Z" fill="url(#gold)"/>
+    <path d="M300 266H404C404 308 382 330 352 330C322 330 300 308 300 266Z" fill="url(#gold)"/>
   </g>
 </svg>

@@ -1,5 +1,5 @@
 /* ══════════════════════════════════════════════════════════════════════════
-   서금사5 법전 · 독립 웹앱 (seogeumsa5-law)
+   서금사5구역 법전 · 독립 웹앱 (seogeumsa5-law)
    - 데이터: data/charter-law.json (조합정관 71조 + 도정법 167조 + 시행령 122조
      + 부산 조례 81조·부칙 15건 + 정관↔도정법 대조 + 실무 적법 체크 38)
    - 라이트/다크 · 글자 크기 3단계 · 북마크 · 딥링크(?doc=c45) · PWA
@@ -10,6 +10,7 @@
   window.__sg5LawApp = 1;
 
   var DATA_VER = '518';
+  var APP_TITLE = '서금사5구역 법전 · 정관·도정법·부산조례';
   var D = document, W = window;
   var DATA = null, LOADING = null, FAILED = false;
 
@@ -228,8 +229,8 @@
     applyFs((S.fs + 1) % 3);
     toast('글자 크기 · ' + FSINFO[S.fs].name);
   }
-  var SUN = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.8v2.4M12 18.8v2.4M4.2 12H2M22 12h-2.2M5.6 5.6l1.7 1.7M16.7 16.7l1.7 1.7M18.4 5.6l-1.7 1.7M7.3 16.7l-1.7 1.7"/></svg>';
-  var MOON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.6A8.6 8.6 0 0 1 9.4 3.5 8.6 8.6 0 1 0 20.5 14.6z"/></svg>';
+  var SUN = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.7"/><path d="M12 2.8v2.1M12 19.1v2.1M2.8 12h2.1M19.1 12h2.1M5.5 5.5L7 7M17 17l1.5 1.5M18.5 5.5L17 7M7 17l-1.5 1.5"/></svg>';
+  var MOON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.2 14.8A8.4 8.4 0 0 1 9.2 3.8a8.4 8.4 0 1 0 11 11z"/></svg>';
   function updateThemeBtn() {
     var b = D.getElementById('themeBtn');
     if (!b) return;
@@ -464,10 +465,10 @@
   }
 
   var HOME_ICONS = {
-    c: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5.5A2.5 2.5 0 0 1 7.5 3H19v15H7.5A2.5 2.5 0 0 0 5 20.5z"/><path d="M5 20.5A2.5 2.5 0 0 1 7.5 18H19"/><path d="M9 7.5h6M9 11.2h4"/></svg>',
-    l: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4.5v15M5.5 7.5h13M8.5 19.5h7"/><path d="M5.5 7.5L3.2 13h4.6zM18.5 7.5L16.2 13h4.6z"/><path d="M3.2 13a2.3 2.3 0 0 0 4.6 0M16.2 13a2.3 2.3 0 0 0 4.6 0"/></svg>',
-    d: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.5 3.5H7.5a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h9a2 2 0 0 0 2-2V8.5z"/><path d="M13.5 3.5v5h5"/><path d="M9 13h6M9 16.5h4"/></svg>',
-    o: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 9.5L12 4l8.5 5.5z"/><path d="M6.2 10.4v6.1M10 10.4v6.1M14 10.4v6.1M17.8 10.4v6.1"/><path d="M4 19.8h16"/></svg>'
+    c: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.3C10.3 5 8.2 4.4 5.7 4.4c-.8 0-1.5.6-1.5 1.4v10.4c0 .8.7 1.4 1.5 1.4 2.4 0 4.5.6 6.3 1.8"/><path d="M12 6.3c1.7-1.3 3.8-1.9 6.3-1.9.8 0 1.5.6 1.5 1.4v10.4c0 .8-.7 1.4-1.5 1.4-2.4 0-4.5.6-6.3 1.8"/><path d="M12 6.3v13.1"/><path d="M6.7 9.2c1.1 0 2.1.2 3 .7M6.7 12.4c1.1 0 2.1.2 3 .7M17.3 9.2c-1.1 0-2.1.2-3 .7M17.3 12.4c-1.1 0-2.1.2-3 .7"/></svg>',
+    l: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="1.1"/><path d="M12 6.4v13.4"/><path d="M5 7h14"/><path d="M6.2 7L3.5 12.3M6.2 7l2.7 5.3M17.8 7l-2.7 5.3M17.8 7l2.7 5.3"/><path d="M3.5 12.3a2.7 2.7 0 0 0 5.4 0M15.1 12.3a2.7 2.7 0 0 0 5.4 0"/><path d="M8.4 20.2h7.2"/></svg>',
+    d: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.3 3.6h6.2l5 5v10.2a1.6 1.6 0 0 1-1.6 1.6H7.3a1.6 1.6 0 0 1-1.6-1.6V5.2a1.6 1.6 0 0 1 1.6-1.6z"/><path d="M13.5 3.6v5h5"/><path d="M8.8 12.6h6.4M8.8 16h4.2"/></svg>',
+    o: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.4L12 4.4l8 5z"/><path d="M6.4 9.9v7.3M10.1 9.9v7.3M13.9 9.9v7.3M17.6 9.9v7.3"/><path d="M5.8 17.2h12.4"/><path d="M4.3 19.9h15.4"/></svg>'
   };
 
   function homeDefaultHtml() {
@@ -481,7 +482,7 @@
     var h = '<div class="sec-title"><span>4대 법전</span><span class="sec-sub">누르면 바로 목록으로</span></div><div class="lawgrid">' +
       cards.map(function (c) {
         return '<button type="button" class="lawcard lc-' + c.k + '" data-home-law="' + c.k + '">' +
-          '<span class="lc-top"><span class="lc-ic">' + HOME_ICONS[c.k] + '</span><svg class="lc-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 6l6 6-6 6"/></svg></span>' +
+          '<span class="lc-top"><span class="lc-ic">' + HOME_ICONS[c.k] + '</span><svg class="lc-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.2 5.8L15.4 12l-6.2 6.2"/></svg></span>' +
           '<span class="lc-name">' + esc(c.name) + '</span><span class="lc-sub">' + esc(c.sub) + '</span></button>';
       }).join('') + '</div>';
 
@@ -493,13 +494,13 @@
     h += '<div class="sec-title"><span>내 저장</span><span class="sec-sub">이 기기에 기억해요</span></div>' +
       '<button type="button" class="bmcard" data-home-sub="bm"><span class="bm-ic" aria-hidden="true">★</span><span class="bm-tx"><span class="bm-t">저장한 조문</span><span class="bm-s">' +
       (S.bm.length ? S.bm.length + '개 저장됨 · 눌러서 모아보기' : '조문을 열고 ☆ 북마크를 누르면 여기에 모여요') +
-      '</span></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 6l6 6-6 6"/></svg></button>';
+      '</span></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.2 5.8L15.4 12l-6.2 6.2"/></svg></button>';
 
     if (d.quickCases && d.quickCases.length) {
       h += '<div class="sec-title"><span>자주 묻는 질문</span><span class="sec-sub">' + d.quickCases.length + '개</span></div><div class="qc-list">' +
         d.quickCases.map(function (qc) {
           var cid = quickCheckId(qc);
-          return '<button type="button" class="qc-item" data-check="' + esc(cid) + '"><span class="qc-q" aria-hidden="true">Q</span><span class="qc-t">' + esc(qc) + '</span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 6l6 6-6 6"/></svg></button>';
+          return '<button type="button" class="qc-item" data-check="' + esc(cid) + '"><span class="qc-q" aria-hidden="true">Q</span><span class="qc-t">' + esc(qc) + '</span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.2 5.8L15.4 12l-6.2 6.2"/></svg></button>';
         }).join('') + '</div>';
     }
     return h;
@@ -508,7 +509,7 @@
   function bookmarksHtml() {
     var h = '<div class="vhead" style="display:flex;align-items:center;justify-content:space-between;gap:8px">' +
       '<div><h2>저장한 조문</h2><p>' + S.bm.length + '개 · 이 기기에 저장됨</p></div>' +
-      '<button type="button" class="backbtn" data-home-sub="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5L8 12l6.5 6.5"/></svg>홈으로</button></div>';
+      '<button type="button" class="backbtn" data-home-sub="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.6 5.4L8 12l6.6 6.6"/></svg>홈으로</button></div>';
     var list = S.bm.filter(function (k) { return BY[k]; });
     if (!list.length) return h + '<div class="empty" style="margin-top:12px">아직 저장한 조문이 없어요.<br>조문을 열고 ☆ 북마크를 누르면 여기에 모여요.</div>';
     return h + '<div class="list" style="margin-top:12px">' + list.map(function (k) {
@@ -522,7 +523,7 @@
     var checks = (DATA.checks || []).filter(function (c) { return c.cat === tag; });
     var h = '<div class="vhead" style="display:flex;align-items:center;justify-content:space-between;gap:8px">' +
       '<div><h2>주제 · ' + esc(tag) + '</h2><p>조문 ' + items.length + '건 · 적법 체크 ' + checks.length + '건</p></div>' +
-      '<button type="button" class="backbtn" data-home-tag="' + esc(tag) + '"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5L8 12l6.5 6.5"/></svg>주제 닫기</button></div>';
+      '<button type="button" class="backbtn" data-home-tag="' + esc(tag) + '"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.6 5.4L8 12l6.6 6.6"/></svg>주제 닫기</button></div>';
     h += '<div class="chips-wrap" style="margin-top:10px">' + TOPICS.map(function (t) {
       return '<button type="button" class="chip" data-home-tag="' + esc(t) + '" aria-pressed="' + (t === tag ? 'true' : 'false') + '">' + esc(t) + '</button>';
     }).join('') + '</div>';
@@ -776,11 +777,11 @@
     }
 
     var bm = S.bm.indexOf(key) !== -1;
-    var h = '<div class="dt-topbar"><button type="button" class="backbtn" data-dt-back><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5L8 12l6.5 6.5"/></svg>목록으로</button></div>' +
+    var h = '<div class="dt-topbar"><button type="button" class="backbtn" data-dt-back><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.6 5.4L8 12l6.6 6.6"/></svg>목록으로</button></div>' +
       '<div class="dt-actions">' +
         '<button type="button" class="actbtn" id="dtBmBtn" data-bm-toggle="' + esc(key) + '" aria-pressed="' + (bm ? 'true' : 'false') + '"><span class="st" aria-hidden="true">' + (bm ? '★' : '☆') + '</span><span class="lb">' + (bm ? '저장됨' : '북마크') + '</span></button>' +
-        '<button type="button" class="actbtn" data-copy-text="' + esc(key) + '"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg>원문 복사</button>' +
-        '<button type="button" class="actbtn" data-copy-link="' + esc(key) + '"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.6 0l3-3a4 4 0 0 0-5.6-5.6l-1.2 1.2"/><path d="M14 10a4 4 0 0 0-5.6 0l-3 3a4 4 0 0 0 5.6 5.6l1.2-1.2"/></svg>조문 링크 복사</button>' +
+        '<button type="button" class="actbtn" data-copy-text="' + esc(key) + '"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8.8" y="8.8" width="10.6" height="10.6" rx="2.3"/><path d="M15.4 5.2H6.6A1.6 1.6 0 0 0 5 6.8v8.8"/></svg>원문 복사</button>' +
+        '<button type="button" class="actbtn" data-copy-link="' + esc(key) + '"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.2 13.8a4.1 4.1 0 0 0 5.8 0l2.8-2.8a4.1 4.1 0 0 0-5.8-5.8l-1.1 1.1"/><path d="M13.8 10.2a4.1 4.1 0 0 0-5.8 0l-2.8 2.8a4.1 4.1 0 0 0 5.8 5.8l1.1-1.1"/></svg>조문 링크 복사</button>' +
       '</div>' +
       '<article class="card dt">' +
         '<div class="dt-kicker">' + esc(kicker) + '</div>' +
@@ -805,7 +806,7 @@
       h += '<p class="dt-note">부산광역시 도시 및 주거환경정비 조례 · 부칙 ' + ((DATA.meta && DATA.meta.ordinanceAddendaCount) || 0) + '건 수록</p>';
     }
     D.getElementById('detailBody').innerHTML = h;
-    D.title = docNoText(it) + ' ' + (a.title || '') + ' · 서금사5 법전';
+    D.title = docNoText(it) + ' ' + (a.title || '') + ' · 서금사5구역 법전';
   }
 
   function updateDetailBmBtn() {
@@ -849,10 +850,6 @@
     else if (tab === 'laws') renderLaws();
     else if (tab === 'checks') renderChecks();
   }
-  function clearDocUrl() {
-    try { history.replaceState({}, '', location.pathname + location.hash); } catch (e) {}
-    D.title = '서금사5 법전 · 정관·도정법·부산조례';
-  }
   function normalizeDoc(raw) {
     if (!raw) return '';
     var m = String(raw).trim().match(/^([cldoCLDO])[\s._-]*(.+)$/);
@@ -860,77 +857,188 @@
     return m[1].toLowerCase() + numToken(m[2]);
   }
 
+  /* 히스토리 상태: 의미 있는 화면 이동마다 pushState, 뒤로가기(popstate) 시 복원 */
+  function snapshot(extra) {
+    var st = {
+      sg5Law: 1,
+      tab: S.tab,
+      q: S.q || '',
+      topicTag: S.homeTag || null,
+      homeSub: S.homeSub || null,
+      charterChap: S.charter.chapter,
+      charterTag: S.charter.tag,
+      lawCat: S.laws.cat,
+      lawTag: S.laws.tag,
+      lawCh: S.laws.ch,
+      checkMode: S.checks.seg,
+      checkTag: S.checks.tag,
+      checkCat: S.checks.cat,
+      doc: S.detail || null,
+      scrollY: W.scrollY || 0
+    };
+    if (extra) for (var k in extra) st[k] = extra[k];
+    return st;
+  }
+  function stateUrl(doc) {
+    return doc ? ('?doc=' + encodeURIComponent(doc)) : (location.pathname + location.hash);
+  }
+  function stateKey(st) {
+    if (!st || !st.sg5Law) return '';
+    var c = {}, k;
+    for (k in st) if (k !== 'scrollY' && k !== 'focusCheck' && Object.prototype.hasOwnProperty.call(st, k)) c[k] = st[k];
+    return JSON.stringify(c);
+  }
+  function captureScroll() {
+    try {
+      var cur = history.state;
+      if (cur && cur.sg5Law) {
+        cur.scrollY = W.scrollY || 0;
+        history.replaceState(cur, '', location.href);
+      }
+    } catch (e) {}
+  }
+  function pushHistory(extra) {
+    var st = snapshot(extra);
+    try {
+      if (stateKey(st) === stateKey(history.state)) return;
+      history.pushState(st, '', stateUrl(st.doc));
+    } catch (e) {}
+  }
+  function replaceHistory(extra) {
+    var st = snapshot(extra);
+    try { history.replaceState(st, '', stateUrl(st.doc)); } catch (e) {}
+  }
+
+  function applyState(st) {
+    if (st && st.sg5Law) {
+      S.q = st.q || '';
+      S.homeTag = st.topicTag || null;
+      S.homeSub = st.homeSub || null;
+      S.charter.chapter = st.charterChap || '전체';
+      S.charter.tag = st.charterTag || '전체';
+      S.laws.cat = st.lawCat || 'all';
+      S.laws.tag = st.lawTag || '전체';
+      S.laws.ch = st.lawCh || '전체';
+      S.checks.seg = st.checkMode || 'cross';
+      S.checks.tag = st.checkTag || '전체';
+      S.checks.cat = st.checkCat || '전체';
+      S.tab = st.tab || 'home';
+      S.detail = (st.doc && BY[st.doc]) ? st.doc : null;
+    } else {
+      // 상태 없는 엔트리: URL의 doc로 폴백
+      var key = normalizeDoc(new URLSearchParams(location.search).get('doc'));
+      if (key && BY[key]) {
+        var p = BY[key].p;
+        S.tab = p === 'c' ? 'charter' : 'laws';
+        if (p !== 'c') { S.laws.cat = p; S.laws.ch = '전체'; S.laws.tag = '전체'; }
+        S.detail = key; S.q = ''; S.homeTag = null; S.homeSub = null;
+      } else {
+        S.detail = null; S.q = ''; S.homeTag = null; S.homeSub = null; S.tab = 'home';
+      }
+    }
+    var qEl = D.getElementById('q');
+    if (qEl && qEl.value !== S.q) qEl.value = S.q;
+    syncClear();
+    if (S.detail) {
+      renderDetail(S.detail);
+      showView('detail');
+      updateDock(docTab(S.detail));
+    } else {
+      if (S.tab === 'detail' || !S.tab) S.tab = 'home';
+      renderTab(S.tab);
+      showView(S.tab);
+      updateDock(S.tab);
+      D.title = APP_TITLE;
+    }
+    if (st && st.focusCheck) {
+      var el = D.getElementById('chk-' + st.focusCheck);
+      if (el) {
+        el.scrollIntoView({ block: 'start' });
+        el.classList.add('flash');
+        setTimeout(function () { el.classList.remove('flash'); }, 1600);
+      } else W.scrollTo(0, 0);
+    } else {
+      W.scrollTo(0, (st && st.scrollY) || 0);
+    }
+  }
+
+  function refreshChrome(tab) {
+    showView(tab);
+    updateDock(tab);
+    if (tab !== 'detail') D.title = APP_TITLE;
+  }
+
   function openDetail(key, push) {
     var it = BY[key];
     if (!it) { toast('조문을 찾을 수 없어요'); return; }
+    if (S.detail === key) return;
+    captureScroll();
     if (!S.detail) S.scroll[S.tab] = W.scrollY;
     S.detail = key;
     renderDetail(key);
     showView('detail');
     updateDock(docTab(key));
     W.scrollTo(0, 0);
-    if (push !== false) {
-      try { history.pushState({ sgDocPushed: key }, '', '?doc=' + encodeURIComponent(key)); } catch (e) {}
-    }
+    if (push !== false) pushHistory({ scrollY: 0 });
   }
   function closeDetail() {
     if (!S.detail) return;
-    if (history.state && history.state.sgDocPushed) { history.back(); return; }
+    var cur = history.state;
+    if (cur && cur.sg5Law && cur.doc) { history.back(); return; }
     S.detail = null;
-    clearDocUrl();
+    if (S.tab === 'detail' || !S.tab) S.tab = 'home';
     renderTab(S.tab);
-    showView(S.tab);
-    updateDock(S.tab);
+    refreshChrome(S.tab);
     W.scrollTo(0, S.scroll[S.tab] || 0);
   }
-  function onPopState() {
-    var key = normalizeDoc(new URLSearchParams(location.search).get('doc'));
-    if (key && BY[key]) {
-      S.detail = key;
-      renderDetail(key);
-      showView('detail');
-      updateDock(docTab(key));
-      W.scrollTo(0, 0);
-    } else {
-      S.detail = null;
-      D.title = '서금사5 법전 · 정관·도정법·부산조례';
-      renderTab(S.tab);
-      showView(S.tab);
-      updateDock(S.tab);
-      W.scrollTo(0, S.scroll[S.tab] || 0);
-    }
+  function onPopState(ev) {
+    if (!DATA) return;
+    applyState(ev.state);
   }
   function switchTab(tab) {
     var wasDetail = !!S.detail;
-    if (wasDetail) { S.detail = null; clearDocUrl(); }
     if (S.tab === tab && !wasDetail) { W.scrollTo({ top: 0, behavior: 'smooth' }); return; }
-    if (!wasDetail) S.scroll[S.tab] = W.scrollY;
+    captureScroll();
+    if (wasDetail) S.detail = null;
+    else S.scroll[S.tab] = W.scrollY;
     S.tab = tab;
     renderTab(tab);
-    showView(tab);
-    updateDock(tab);
+    refreshChrome(tab);
     W.scrollTo(0, S.scroll[tab] || 0);
+    pushHistory();
   }
   function openHomeLaw(kind) {
-    if (kind === 'c') { switchTab('charter'); return; }
-    if (S.detail) { S.detail = null; clearDocUrl(); }
+    captureScroll();
+    if (kind === 'c') {
+      if (S.detail) S.detail = null;
+      S.tab = 'charter';
+      renderTab('charter');
+      refreshChrome('charter');
+      W.scrollTo(0, 0);
+      pushHistory();
+      return;
+    }
+    if (S.detail) S.detail = null;
     S.laws.cat = (kind === 'l' || kind === 'd' || kind === 'o') ? kind : 'all';
     S.laws.tag = '전체'; S.laws.ch = '전체';
     S.tab = 'laws';
     renderTab('laws');
-    showView('laws');
-    updateDock('laws');
+    refreshChrome('laws');
     W.scrollTo(0, 0);
+    pushHistory();
   }
   function gotoCheck(id) {
     if (!CHECK_BY_ID[id]) return;
-    if (S.detail) { S.detail = null; clearDocUrl(); }
+    captureScroll();
+    if (S.detail) S.detail = null;
     S.checks.seg = 'check';
     S.checks.cat = '전체';
+    S.checks.tag = '전체';
     S.tab = 'checks';
     renderTab('checks');
-    showView('checks');
-    updateDock('checks');
+    refreshChrome('checks');
+    W.scrollTo(0, 0);
+    pushHistory({ scrollY: 0, focusCheck: id });
     setTimeout(function () {
       var el = D.getElementById('chk-' + id);
       if (el) {
@@ -945,7 +1053,7 @@
   function shareApp() {
     var url = location.origin + location.pathname;
     if (navigator.share) {
-      navigator.share({ title: '서금사5 법전', text: '서금사5구역 정관·도정법·시행령·부산 조례 법전', url: url }).catch(function () {});
+      navigator.share({ title: '서금사5구역 법전', text: '서금사5구역 정관·도정법·시행령·부산 조례 법전', url: url }).catch(function () {});
     } else {
       copyText(url).then(function (ok) { toast(ok ? '앱 주소를 복사했어요' : '주소를 복사하지 못했어요'); });
     }
@@ -956,6 +1064,7 @@
     S.q = ''; S.homeTag = null; S.homeSub = null;
     syncClear();
     renderHomeBody();
+    replaceHistory({ scrollY: 0, doc: null });
     if (q) q.focus();
   }
   function syncClear() {
@@ -966,13 +1075,21 @@
     var q = D.getElementById('q');
     if (!q) return;
     q.addEventListener('input', function () {
+      var prevQ = String(S.q || '').trim();
+      var nextQ = String(q.value || '').trim();
+      var moving = !!S.detail || S.tab !== 'home' || S.homeTag || S.homeSub;
+      if (moving) captureScroll();
+      var enterSearch = moving || (!prevQ && !!nextQ);
       S.q = q.value;
       S.homeTag = null; S.homeSub = null;
       syncClear();
-      if (S.detail) { S.detail = null; clearDocUrl(); }
+      if (S.detail) S.detail = null;
       if (S.tab !== 'home') { S.tab = 'home'; showView('home'); updateDock('home'); }
       renderHomeBody();
+      D.title = APP_TITLE;
       W.scrollTo(0, 0);
+      if (enterSearch) pushHistory({ scrollY: 0, doc: null });
+      else replaceHistory({ scrollY: 0, doc: null });
     });
     syncClear();
   }
@@ -994,27 +1111,81 @@
       if ((el = t.closest('[data-home-law]'))) { openHomeLaw(el.getAttribute('data-home-law')); return; }
       if ((el = t.closest('[data-home-tag]'))) {
         var v = el.getAttribute('data-home-tag');
+        captureScroll();
         S.homeTag = (S.homeTag === v ? null : v);
         S.homeSub = null;
         renderHomeBody();
+        W.scrollTo(0, 0);
+        pushHistory({ scrollY: 0 });
         return;
       }
       if ((el = t.closest('[data-home-sub]'))) {
         var sub = el.getAttribute('data-home-sub');
+        captureScroll();
         S.homeSub = (sub === 'bm') ? 'bm' : null;
         S.homeTag = null;
         renderHomeBody();
         W.scrollTo(0, 0);
+        pushHistory({ scrollY: 0 });
         return;
       }
-      if ((el = t.closest('[data-chapter]'))) { S.charter.chapter = el.getAttribute('data-chapter'); renderCharter(); return; }
-      if ((el = t.closest('[data-chap-tag]'))) { S.charter.tag = el.getAttribute('data-chap-tag'); renderCharter(); return; }
-      if ((el = t.closest('[data-lawcat]'))) { S.laws.cat = el.getAttribute('data-lawcat'); S.laws.ch = '전체'; renderLaws(); return; }
-      if ((el = t.closest('[data-ordch]'))) { S.laws.ch = el.getAttribute('data-ordch'); renderLaws(); return; }
-      if ((el = t.closest('[data-law-tag]'))) { S.laws.tag = el.getAttribute('data-law-tag'); renderLaws(); return; }
-      if ((el = t.closest('[data-seg]'))) { S.checks.seg = el.getAttribute('data-seg'); renderChecks(); return; }
-      if ((el = t.closest('[data-cross-tag]'))) { S.checks.tag = el.getAttribute('data-cross-tag'); renderChecks(); return; }
-      if ((el = t.closest('[data-chk-cat]'))) { S.checks.cat = el.getAttribute('data-chk-cat'); renderChecks(); return; }
+      if ((el = t.closest('[data-chapter]'))) {
+        captureScroll();
+        S.charter.chapter = el.getAttribute('data-chapter');
+        renderCharter();
+        pushHistory();
+        return;
+      }
+      if ((el = t.closest('[data-chap-tag]'))) {
+        captureScroll();
+        S.charter.tag = el.getAttribute('data-chap-tag');
+        renderCharter();
+        pushHistory();
+        return;
+      }
+      if ((el = t.closest('[data-lawcat]'))) {
+        captureScroll();
+        S.laws.cat = el.getAttribute('data-lawcat');
+        S.laws.ch = '전체';
+        renderLaws();
+        pushHistory();
+        return;
+      }
+      if ((el = t.closest('[data-ordch]'))) {
+        captureScroll();
+        S.laws.ch = el.getAttribute('data-ordch');
+        renderLaws();
+        pushHistory();
+        return;
+      }
+      if ((el = t.closest('[data-law-tag]'))) {
+        captureScroll();
+        S.laws.tag = el.getAttribute('data-law-tag');
+        renderLaws();
+        pushHistory();
+        return;
+      }
+      if ((el = t.closest('[data-seg]'))) {
+        captureScroll();
+        S.checks.seg = el.getAttribute('data-seg');
+        renderChecks();
+        pushHistory();
+        return;
+      }
+      if ((el = t.closest('[data-cross-tag]'))) {
+        captureScroll();
+        S.checks.tag = el.getAttribute('data-cross-tag');
+        renderChecks();
+        pushHistory();
+        return;
+      }
+      if ((el = t.closest('[data-chk-cat]'))) {
+        captureScroll();
+        S.checks.cat = el.getAttribute('data-chk-cat');
+        renderChecks();
+        pushHistory();
+        return;
+      }
       if ((el = t.closest('[data-dt-back]'))) { closeDetail(); return; }
       if ((el = t.closest('[data-bm-toggle]'))) { toggleBm(el.getAttribute('data-bm-toggle')); updateDetailBmBtn(); return; }
       if ((el = t.closest('[data-copy-text]'))) { copyArticleText(el.getAttribute('data-copy-text')); return; }
@@ -1046,21 +1217,36 @@
       var key = normalizeDoc(raw);
       if (key && BY[key]) {
         var p = BY[key].p;
+        // 목록(기본) 엔트리를 먼저 깔고 그 위에 상세 엔트리를 올린다 → 뒤로가기 시 목록
+        S.detail = null;
         S.tab = p === 'c' ? 'charter' : 'laws';
         if (p !== 'c') { S.laws.cat = p; S.laws.ch = '전체'; S.laws.tag = '전체'; }
+        var base = snapshot({ scrollY: 0, doc: null, focusCheck: undefined });
+        delete base.focusCheck;
+        try { history.replaceState(base, '', location.pathname + location.hash); } catch (e) {}
         S.detail = key;
         renderDetail(key);
         showView('detail');
         updateDock(docTab(key));
         W.scrollTo(0, 0);
-        try { history.replaceState({}, '', '?doc=' + encodeURIComponent(key)); } catch (e) {}
+        var dst = snapshot({ scrollY: 0 });
+        delete dst.focusCheck;
+        try { history.pushState(dst, '', stateUrl(key)); } catch (e) {}
+      } else if (!raw && history.state && history.state.sg5Law && !history.state.doc) {
+        // 같은 탭 새로고침: 직전 화면 상태 유지
+        applyState(history.state);
       } else {
-        if (raw) clearDocUrl();
+        S.detail = null;
+        if (raw) { try { history.replaceState(null, '', location.pathname + location.hash); } catch (e) {} }
         S.tab = 'home';
         renderTab('home');
         showView('home');
         updateDock('home');
+        D.title = APP_TITLE;
         W.scrollTo(0, 0);
+        var homeSt = snapshot({ scrollY: 0, doc: null });
+        delete homeSt.focusCheck;
+        try { history.replaceState(homeSt, '', location.pathname + location.hash); } catch (e) {}
       }
       registerSW();
     }).catch(function () {

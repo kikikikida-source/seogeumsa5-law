@@ -3,21 +3,21 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>서금사5 법전 · 정관·도정법·부산조례</title>
+<title>서금사5구역 법전 · 정관·도정법·부산조례</title>
 <meta name="description" content="서금사5구역 조합 정관 71조, 도시 및 주거환경정비법 167조, 시행령 122조, 부산광역시 정비조례 81조와 정관·도정법 대조, 실무 적법 체크 38항목을 한 곳에서 찾아보는 법전 앱.">
 <meta name="theme-color" content="#F2F2F7">
 <meta name="color-scheme" content="light dark">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="서금사5 법전">
-<meta property="og:title" content="서금사5 법전 · 정관·도정법·부산조례">
+<meta name="apple-mobile-web-app-title" content="서금사5구역 법전">
+<meta property="og:title" content="서금사5구역 법전 · 정관·도정법·부산조례">
 <meta property="og:description" content="서금사5구역 조합원을 위한 정관·도정법·시행령·부산 조례 통합 법전">
 <meta property="og:type" content="website">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
-<link rel="stylesheet" href="css/app.css?v=2">
+<link rel="stylesheet" href="css/app.css?v=3">
 <script>
 (function () {
   try {
@@ -36,9 +36,9 @@
 
 <header class="topbar" id="topbar">
   <div class="topbar-in">
-    <div class="brand" aria-label="서금사5 법전">
+    <div class="brand" aria-label="서금사5구역 법전">
       <img class="brand-ic" src="assets/icon.svg" alt="" width="28" height="28">
-      <span class="brand-tx">서금사5 <b>법전</b></span>
+      <span class="brand-tx">서금사5구역 <b>법전</b></span>
     </div>
     <div class="hdr-actions">
       <button type="button" class="hbtn fsbtn" id="fsBtn" data-hdr-fs aria-label="글자 크기: 보통. 누르면 크게" title="글자 크기">
@@ -47,7 +47,7 @@
       </button>
       <button type="button" class="hbtn" id="themeBtn" data-hdr-theme aria-label="다크 모드로 전환" title="라이트·다크 전환"></button>
       <button type="button" class="hbtn" id="shareBtn" data-hdr-share aria-label="앱 주소 공유" title="공유">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3.5m0 0L8.2 7.3M12 3.5l3.8 3.8M6.5 11.5v7.5a1.5 1.5 0 0 0 1.5 1.5h8a1.5 1.5 0 0 0 1.5-1.5v-7.5"/></svg>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.6 9.2H6.8A1.8 1.8 0 0 0 5 11v7.3A1.8 1.8 0 0 0 6.8 20h10.4a1.8 1.8 0 0 0 1.8-1.7V11a1.8 1.8 0 0 0-1.8-1.8h-1.8"/><path d="M12 14.2V4.2M8.7 7.3L12 4l3.3 3.3"/></svg>
       </button>
     </div>
   </div>
@@ -59,11 +59,11 @@
   <section class="view" id="view-home" aria-label="홈과 검색">
     <div class="searchwrap" id="searchwrap">
       <div class="searchbox">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.9" cy="10.9" r="6.4"/><path d="M15.7 15.7L20.2 20.2"/></svg>
         <input id="q" type="search" inputmode="search" enterkeyhint="search" autocomplete="off" autocapitalize="off" spellcheck="false"
                placeholder="정관·도정법·조례·쟁점 검색 (예: 해임, 제45조)" aria-label="법전 통합 검색">
         <button type="button" class="qclear" id="qClear" data-qclear aria-label="검색어 지우기" hidden>
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 6.6l10.8 10.8M17.4 6.6L6.6 17.4"/></svg>
         </button>
       </div>
     </div>
@@ -95,19 +95,19 @@
 <nav class="dock" id="dock" aria-label="주요 메뉴">
   <div class="dock-in" role="tablist" aria-label="법전 구역">
     <button type="button" class="dbtn" data-tab="home" role="tab" aria-selected="true">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.9" cy="10.9" r="6.4"/><path d="M15.7 15.7L20.2 20.2"/></svg>
       <span>홈·검색</span>
     </button>
     <button type="button" class="dbtn" data-tab="charter" role="tab" aria-selected="false">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5.5A2.5 2.5 0 0 1 7.5 3H19v15H7.5A2.5 2.5 0 0 0 5 20.5z"/><path d="M5 20.5A2.5 2.5 0 0 1 7.5 18H19"/><path d="M9 7.5h6M9 11.2h4"/></svg>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.3C10.3 5 8.2 4.4 5.7 4.4c-.8 0-1.5.6-1.5 1.4v10.4c0 .8.7 1.4 1.5 1.4 2.4 0 4.5.6 6.3 1.8"/><path d="M12 6.3c1.7-1.3 3.8-1.9 6.3-1.9.8 0 1.5.6 1.5 1.4v10.4c0 .8-.7 1.4-1.5 1.4-2.4 0-4.5.6-6.3 1.8"/><path d="M12 6.3v13.1"/><path d="M6.7 9.2c1.1 0 2.1.2 3 .7M6.7 12.4c1.1 0 2.1.2 3 .7M17.3 9.2c-1.1 0-2.1.2-3 .7M17.3 12.4c-1.1 0-2.1.2-3 .7"/></svg>
       <span>조합정관</span>
     </button>
     <button type="button" class="dbtn" data-tab="laws" role="tab" aria-selected="false">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4.5v15M5.5 7.5h13M8.5 19.5h7"/><path d="M5.5 7.5L3.2 13h4.6zM18.5 7.5L16.2 13h4.6z"/><path d="M3.2 13a2.3 2.3 0 0 0 4.6 0M16.2 13a2.3 2.3 0 0 0 4.6 0"/></svg>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="1.1"/><path d="M12 6.4v13.4"/><path d="M5 7h14"/><path d="M6.2 7L3.5 12.3M6.2 7l2.7 5.3M17.8 7l-2.7 5.3M17.8 7l2.7 5.3"/><path d="M3.5 12.3a2.7 2.7 0 0 0 5.4 0M15.1 12.3a2.7 2.7 0 0 0 5.4 0"/><path d="M8.4 20.2h7.2"/></svg>
       <span>법령·조례</span>
     </button>
     <button type="button" class="dbtn" data-tab="checks" role="tab" aria-selected="false">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2l7 2.7v5.4c0 4.4-2.9 7.6-7 9-4.1-1.4-7-4.6-7-9V5.9z"/><path d="M8.8 12l2.3 2.3 4.2-4.5"/></svg>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5c1.9 1.2 4 1.9 6.4 2.1.6 0 1.1.5 1.1 1.1v5.2c0 4-2.6 7.2-7.1 8.9-.3.1-.5.1-.8 0-4.5-1.7-7.1-4.9-7.1-8.9V6.7c0-.6.5-1.1 1.1-1.1 2.4-.2 4.5-.9 6.4-2.1z"/><path d="M8.9 11.9l2.2 2.2 4-4.4"/></svg>
       <span>대조·체크</span>
     </button>
   </div>
@@ -117,6 +117,6 @@
 
 <noscript><div class="noscript">이 법전을 보려면 자바스크립트를 켜 주세요.</div></noscript>
 
-<script src="js/app.js?v=2" defer></script>
+<script src="js/app.js?v=3" defer></script>
 </body>
 </html>

@@ -1,5 +1,5 @@
 /* ══════════════════════════════════════════════════════════════
-   서금사5 법전 · 독립 웹앱 스타일 (iOS 18 Inset Grouped 재구성)
+   서금사5구역 법전 · 독립 웹앱 스타일 (iOS 18 Inset Grouped 재구성)
    라이트/다크 · 모바일 360~390px 우선 · PC 반응형
    ══════════════════════════════════════════════════════════════ */
 
@@ -165,7 +165,7 @@ button, a, input { touch-action: manipulation; }
 .brand { display: flex; align-items: center; gap: 9px; min-width: 0; }
 .brand-ic { width: 29px; height: 29px; border-radius: 8px; flex: 0 0 29px; display: block; }
 .brand-tx {
-  font-size: 1.09rem;
+  font-size: 1.03rem;
   font-weight: 700;
   letter-spacing: -.03em;
   color: var(--ink);
@@ -999,7 +999,8 @@ mark { background: var(--mark-bg); color: var(--mark-fg); border-radius: 4px; pa
 @media (max-width: 374px) {
   .seg4 button { font-size: .72rem; letter-spacing: -.03em; }
   .seg2 button { font-size: .78rem; }
-  .brand-tx { font-size: 1.03rem; }
+  .brand-tx { font-size: .95rem; }
+  .brand { gap: 8px; }
   .topbar-in { padding-left: 12px; }
   .lawcard { padding: 15px 14px 14px; min-height: 140px; }
   .lawcard .lc-ic { width: 50px; height: 50px; border-radius: 14px; }
