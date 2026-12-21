@@ -65,6 +65,7 @@
   --toast-bg: #1C1C1E; --toast-fg: #FFFFFF;
   --flash: rgba(0, 122, 255, 0.12);
   --radius: 20px;
+  --pad-x: 16px; /* 본문 좌우 여백 — 가로 스크롤 칩 줄 풀블리드 기준 */
   /* Apple 스타일 서체 — Pretendard Variable(웹폰트) → Apple SF Pro / Apple SD Gothic Neo → 시스템 고딕 */
   --sans: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "SF Pro Text", "SF Pro Display", system-ui, sans-serif;
   --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
@@ -256,7 +257,7 @@ html[data-fs="2"] .fsdots i:nth-child(-n+3) { background: var(--accent); }
 main {
   max-width: 760px;
   margin: 0 auto;
-  padding: 12px 16px calc(108px + env(safe-area-inset-bottom));
+  padding: 12px var(--pad-x) calc(108px + env(safe-area-inset-bottom));
 }
 .view { outline: none; }
 .view:not([hidden]) { animation: viewin .2s ease-out; }
@@ -271,8 +272,8 @@ main {
   background: var(--bar);
   -webkit-backdrop-filter: saturate(180%) blur(20px);
   backdrop-filter: saturate(180%) blur(20px);
-  margin: 0 -16px 2px;
-  padding: 6px 16px 10px;
+  margin: 0 calc(var(--pad-x) * -1) 2px;
+  padding: 6px var(--pad-x) 10px;
 }
 .searchbox {
   display: flex;
@@ -368,9 +369,9 @@ mark { background: var(--mark-bg); color: var(--mark-fg); border-radius: 4px; pa
   overflow-x: auto;
   -webkit-overflow-scrolling: touch;
   scrollbar-width: none;
-  margin: 0 -16px;
-  padding: 4px 16px 6px;
-  max-width: 100%;
+  margin-inline: calc(var(--pad-x) * -1);
+  padding: 4px var(--pad-x) 6px;
+  width: auto;
 }
 .chiprow::-webkit-scrollbar { display: none; width: 0; height: 0; }
 .chips-wrap { display: flex; flex-wrap: wrap; gap: 8px; padding: 2px 0; }
@@ -1038,6 +1039,7 @@ mark { background: var(--mark-bg); color: var(--mark-fg); border-radius: 4px; pa
 .dbtn[aria-selected="true"] svg { filter: drop-shadow(0 2px 6px rgba(0, 122, 255, 0.34)); }
 
 @media (min-width: 760px) {
+  :root { --pad-x: 24px; }
   .dock { background: transparent; border-top: 0; -webkit-backdrop-filter: none; backdrop-filter: none; pointer-events: none; }
   .dock-in {
     pointer-events: auto;
@@ -1051,9 +1053,7 @@ mark { background: var(--mark-bg); color: var(--mark-fg); border-radius: 4px; pa
     padding: 6px 8px;
     box-shadow: var(--shadow-lg);
   }
-  main { padding-left: 24px; padding-right: 24px; padding-bottom: 124px; }
-  .chiprow { margin: 0; padding-left: 0; padding-right: 0; }
-  .searchwrap { margin-left: -24px; margin-right: -24px; padding-left: 24px; padding-right: 24px; }
+  main { padding-bottom: calc(124px + env(safe-area-inset-bottom)); }
   .lawgrid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
   .pair .side:only-child { grid-column: 1 / -1; }
@@ -1247,8 +1247,8 @@ html[data-fs="2"] .fsbtn .ga { font-size: 16px; }
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  margin: 4px -16px 2px;
-  padding: 6px 16px;
+  margin: 4px calc(var(--pad-x) * -1) 2px;
+  padding: 6px var(--pad-x);
   background: var(--bar);
   -webkit-backdrop-filter: saturate(180%) blur(20px);
   backdrop-filter: saturate(180%) blur(20px);
@@ -1444,13 +1444,15 @@ html[data-fs="2"] .fsbtn .ga { font-size: 16px; }
   position: sticky;
   top: calc(122px + env(safe-area-inset-top));
   z-index: 38;
-  margin: 0 -16px 2px;
-  padding: 6px 16px 4px;
+  margin: 0 calc(var(--pad-x) * -1) 2px;
+  padding: 6px var(--pad-x) 4px;
   background: var(--bar);
   -webkit-backdrop-filter: saturate(180%) blur(20px);
   backdrop-filter: saturate(180%) blur(20px);
 }
-.search-filterbar .chiprow { margin: 0; padding: 0; }
+.search-filterbar .chiprow { margin: 0 calc(var(--pad-x) * -1); padding: 0 var(--pad-x); justify-content: space-between; gap: 6px; }
+.search-filterbar .chip { flex: 0 0 auto; min-width: 44px; justify-content: center; padding: 0 9px; font-size: .8rem; gap: 3px; }
+.search-filterbar .chip .n { font-size: .72rem; }
 .morebtn {
   display: flex;
   align-items: center;
@@ -1511,8 +1513,8 @@ html[data-fs="2"] .fsbtn .ga { font-size: 16px; }
   display: flex;
   gap: 8px;
   overflow-x: auto;
-  margin: 0 -2px 12px;
-  padding: 2px;
+  margin: 0 calc(var(--pad-x) * -1) 12px;
+  padding: 2px var(--pad-x);
   scrollbar-width: none;
   -webkit-overflow-scrolling: touch;
 }
@@ -1684,10 +1686,6 @@ html[data-fs="2"] .fsbtn .ga { font-size: 16px; }
 @keyframes hitfade { 0% { background: var(--flash); } 100% { background: transparent; } }
 .art.hit, .chhead.hit { animation: hitfade 1.4s ease-out 1; }
 
-@media (min-width: 760px) {
-  .listbar, .search-filterbar { margin-left: -24px; margin-right: -24px; padding-left: 24px; padding-right: 24px; }
-}
-
 @media (hover: hover) {
   .chk-head:hover, .cross-head-btn:hover { background: var(--row-press); }
   .jumpbtn:hover, .jump-range:hover, .jump-item:hover, .morebtn:hover, .more-link:hover { filter: brightness(.98); }
@@ -1722,7 +1720,7 @@ html[data-fs="2"] .fsbtn .ga { font-size: 16px; }
 .hint-k { font-size: .78rem; font-weight: 600; color: var(--ink3); letter-spacing: -.015em; }
 .hint-clear { min-height: 44px; padding: 0 8px; margin: -10px 0; border: 0; border-radius: 10px; background: transparent; color: var(--ink3); font-family: var(--sans); font-size: .76rem; font-weight: 500; cursor: pointer; }
 .hint-clear:active { opacity: .6; }
-.rq-row.chiprow { margin: 0 -16px; padding: 2px 16px 4px; }
+.rq-row.chiprow { margin-inline: calc(var(--pad-x) * -1); padding: 2px var(--pad-x) 4px; }
 .rq-item { flex: 0 0 auto; display: inline-flex; align-items: center; border: var(--card-bw) solid var(--chip-line); border-radius: 999px; background: var(--chip-bg); box-shadow: var(--chip-shadow), var(--card-edge); overflow: hidden; }
 .rq-go { min-width: 44px; min-height: 44px; padding: 0 2px 0 14px; border: 0; background: transparent; color: var(--ink); font-family: var(--sans); font-size: .82rem; font-weight: 600; letter-spacing: -.015em; white-space: nowrap; cursor: pointer; }
 .rq-del { width: 44px; height: 44px; min-width: 44px; min-height: 44px; border: 0; background: transparent; color: var(--ink3); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; padding: 0; }
@@ -1755,7 +1753,7 @@ html[data-theme="dark"] .jumpcard { border-color: rgba(10, 132, 255, .45); }
 
 /* 1. FAQ 주제 필터 + 질문 퀵 검색 */
 .faq-tools { display: flex; flex-direction: column; gap: 7px; margin: 4px 0 8px; }
-.faq-cats.chiprow { margin: 0 -16px; padding: 4px 16px 4px; }
+.faq-cats.chiprow { margin-inline: calc(var(--pad-x) * -1); padding: 4px var(--pad-x); }
 .faq-qbox { display: flex; align-items: center; gap: 8px; min-height: 46px; padding: 0 2px 0 12px; border-radius: 999px; border: .5px solid var(--line); background: var(--search-bg); box-shadow: var(--search-shadow); }
 .faq-qbox:focus-within { border-color: rgba(0, 122, 255, .42); box-shadow: 0 0 0 3px var(--accent-soft), var(--search-shadow); background: var(--search-focus); }
 .faq-qbox > svg { width: 18px; height: 18px; flex: 0 0 18px; fill: none; stroke: var(--ink3); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
@@ -1769,7 +1767,7 @@ html[data-theme="dark"] .jumpcard { border-color: rgba(10, 132, 255, .45); }
 /* 4. 최근 본 조문 · 북마크 메모·정렬·비우기 */
 .recent-home { margin-top: 8px; }
 .mini-label { margin: 0 4px 3px; font-size: .76rem; font-weight: 600; color: var(--ink3); letter-spacing: -.015em; }
-.recent-chips.chiprow { margin: 0 -16px; padding: 2px 16px 6px; gap: 7px; }
+.recent-chips.chiprow { margin-inline: calc(var(--pad-x) * -1); padding: 2px var(--pad-x) 6px; gap: 7px; }
 .rchip { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 5px; min-height: 44px; padding: 0 12px; border: var(--card-bw) solid var(--chip-line); border-radius: 999px; background: var(--chip-bg); box-shadow: var(--chip-shadow), var(--card-edge); color: var(--ink); font-family: var(--sans); cursor: pointer; white-space: nowrap; transition: background-color .15s ease, transform .12s ease; }
 .rchip:active { background: var(--surface2); transform: scale(.98); }
 .rchip .badge { min-height: 20px; padding: 0 6px; font-size: .64rem; }
@@ -1844,9 +1842,6 @@ html[data-theme="light"] .vdot.d-ok { background: #1B8A3A; }
   .brand-doc { font-size: 12.5px; }
   .csum-btn { padding: 0 11px; font-size: .75rem; }
   .rchip .rt { max-width: 120px; }
-}
-@media (min-width: 760px) {
-  .rq-row.chiprow, .recent-chips.chiprow, .faq-cats.chiprow { margin: 0; padding-left: 0; padding-right: 0; }
 }
 @media (hover: hover) {
   .jumpcard:hover { background: var(--surface2); }
