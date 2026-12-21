@@ -634,17 +634,15 @@
     var st = S.laws;
     var meta = DATA.meta || {}, lmeta = meta.law || {}, ometa = meta.ordinance || {};
 
-    var h = '<div class="vhead"><h2>법령·조례</h2><p>' + esc(lmeta.title || '도시 및 주거환경정비법') + ' · 시행령 · ' + esc(ometa.title || '부산광역시 도시 및 주거환경정비 조례') + '</p></div>';
-
-    var cats = [
-      { id: 'all', label: '전체', n: '' },
-      { id: 'l', label: '도정법', n: LAW_LIST.length },
-      { id: 'd', label: '시행령', n: DEC_LIST.length },
-      { id: 'o', label: '부산 조례', n: ORD_LIST.length }
-    ];
-    h += '<div class="seg4" role="tablist" aria-label="법령 구분" style="margin-top:8px">' + cats.map(function (c) {
-      return '<button type="button" role="tab" data-lawcat="' + c.id + '" aria-selected="' + (st.cat === c.id ? 'true' : 'false') + '">' + esc(c.label) + (c.n !== '' ? ' <span class="n">' + c.n + '</span>' : '') + '</button>';
-    }).join('') + '</div>';
+    /* 법령 구분은 첫 화면 카드·딥링크·뒤로가기로만 정해지고, 헤더 제목·부제가 그 구분을 알려 준다 */
+    var heads = {
+      all: { t: '법령·조례', s: '도정법 · 시행령 · 부산광역시 정비조례' },
+      l: { t: '도정법', s: lmeta.title || '도시 및 주거환경정비법' },
+      d: { t: '시행령', s: '도시 및 주거환경정비법 시행령' },
+      o: { t: '부산 조례', s: ometa.title || '부산광역시 도시 및 주거환경정비 조례' }
+    };
+    var head = heads[st.cat] || heads.all;
+    var h = '<div class="vhead"><h2>' + esc(head.t) + '</h2><p>' + esc(head.s) + '</p></div>';
 
     if (st.cat === 'o') {
       h += '<div class="chiprow" role="group" aria-label="조례 장별 보기">' + ['전체'].concat(ORD_CHAPTERS).map(function (c) {
@@ -997,14 +995,28 @@
   }
   function switchTab(tab) {
     var wasDetail = !!S.detail;
-    if (S.tab === tab && !wasDetail) { W.scrollTo({ top: 0, behavior: 'smooth' }); return; }
+    /* 하단 도크 '법령·조례' 직접 클릭 → 법령 구분을 전체로 되돌려 통합 목록 표시 */
+    var resetLaws = (tab === 'laws');
+    if (S.tab === tab && !wasDetail) {
+      if (resetLaws && (S.laws.cat !== 'all' || S.laws.tag !== '전체' || S.laws.ch !== '전체')) {
+        captureScroll();
+        S.laws.cat = 'all'; S.laws.tag = '전체'; S.laws.ch = '전체';
+        renderLaws();
+        W.scrollTo(0, 0);
+        pushHistory();
+        return;
+      }
+      W.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
     captureScroll();
     if (wasDetail) S.detail = null;
     else S.scroll[S.tab] = W.scrollY;
     S.tab = tab;
+    if (resetLaws) { S.laws.cat = 'all'; S.laws.tag = '전체'; S.laws.ch = '전체'; }
     renderTab(tab);
     refreshChrome(tab);
-    W.scrollTo(0, S.scroll[tab] || 0);
+    W.scrollTo(0, resetLaws ? 0 : (S.scroll[tab] || 0));
     pushHistory();
   }
   function openHomeLaw(kind) {
@@ -1140,14 +1152,6 @@
         captureScroll();
         S.charter.tag = el.getAttribute('data-chap-tag');
         renderCharter();
-        pushHistory();
-        return;
-      }
-      if ((el = t.closest('[data-lawcat]'))) {
-        captureScroll();
-        S.laws.cat = el.getAttribute('data-lawcat');
-        S.laws.ch = '전체';
-        renderLaws();
         pushHistory();
         return;
       }
