@@ -1062,8 +1062,17 @@
   }
 
   /* ── 헤더 동작 ────────────────────────────────── */
+  /* 공유 주소: 조문 딥링크(?doc=...) 등 쿼리가 있으면 그 쿼리를 유지하고,
+     쿼리 없는 기본 홈 주소면 ?v=525 를 붙여 카톡 OG 캐시를 새로 타게 한다 */
+  var SHARE_VER = '525';
+  function shareUrl() {
+    var base = location.origin + location.pathname;
+    var sp = new URLSearchParams(location.search);
+    if (sp.get('doc')) return base + location.search + (location.hash || '');
+    return base + '?v=' + SHARE_VER;
+  }
   function shareApp() {
-    var url = location.origin + location.pathname;
+    var url = shareUrl();
     if (navigator.share) {
       navigator.share({ title: '서금사5구역 법전', text: '서금사5구역 정관·도정법·시행령·부산 조례 법전', url: url }).catch(function () {});
     } else {
